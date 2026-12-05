@@ -4,9 +4,9 @@ Free security and IT checks from [Steer IT Solutions](https://steerits.co.uk), b
 
 **Domain and email:** Full domain report · My domains · Microsoft 365 tenant lookup · Email security (SPF, DKIM, DMARC, MTA-STS) · Email header analyser · Record builder · Blacklist check · Website scan · DNS lookup · Expiry check
 
-**Security:** QR code check · Breach check · Password check and generator
+**Security:** QR code check · Data breach helper · Breach check · Password check and generator
 
-**Services and network:** Service status (Microsoft 365, TeamViewer, Cloudflare and more) · Cyber Essentials tracker · Speed test with connection details
+**Services and network:** Service status (Microsoft 365, TeamViewer, Cloudflare and more) · Cyber Essentials tracker · Subnet calculator · Speed test with connection details
 
 ## Hosting
 

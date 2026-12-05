@@ -14,7 +14,7 @@
 <link rel="icon" type="image/png" href="icon-192.png">
 <title>Steer IT Security Toolkit</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="description" content="Free security and IT checks from Steer IT: Microsoft 365 tenant lookup, email header analyser, Cyber Essentials tracker, service status, full domain report, saved domains, record builder, blacklist check, email breaches, email domain spoofing protection, leaked passwords, website security, DNS records, domain and certificate expiry, and internet speed.">
+<meta name="description" content="Free security and IT checks from Steer IT: data breach helper, subnet calculator, Microsoft 365 tenant lookup, email header analyser, Cyber Essentials tracker, service status, full domain report, saved domains, record builder, blacklist check, email breaches, email domain spoofing protection, leaked passwords, website security, DNS records, domain and certificate expiry, and internet speed.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
@@ -514,6 +514,37 @@ form.search.qr-paste button.primary { padding: 11px 18px; background: rgba(255,2
 .qr-link mark { background: color-mix(in srgb, var(--steer-cyan) 30%, transparent); color: var(--ink); border-radius: 3px; padding: 0 1px; font-weight: 600; }
 .copybtn.danger { color: #ffffff; background: var(--bad); border-color: var(--bad); }
 
+/* Subnet calculator */
+.bits-row { display: grid; grid-template-columns: 70px minmax(0, 1fr); gap: 10px; align-items: center; margin-top: 8px; }
+.bits-l { font-size: 12.5px; color: var(--muted); }
+.bits { display: flex; flex-wrap: wrap; gap: 6px; }
+.bits .oct { display: inline-flex; flex-wrap: nowrap; gap: 1px; align-items: baseline; padding: 4px 6px; border-radius: 6px; background: var(--bg); border: 1px solid var(--line); }
+.bits i { font-style: normal; font-family: var(--font-mono); font-size: 12px; width: 8px; text-align: center; }
+.bits i.nb { color: var(--steer-cyan); font-weight: 600; }
+.bits i.hb { color: var(--muted); }
+.bits em { font-style: normal; font-family: var(--font-mono); font-size: 10.5px; color: var(--muted); margin-left: 5px; }
+.hl-row td { background: color-mix(in srgb, var(--steer-cyan) 14%, transparent); }
+/* Data breach helper */
+.dpb-opts { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
+.dpb-opt { font: inherit; text-align: left; display: flex; flex-direction: column; gap: 2px; padding: 11px 13px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); cursor: pointer; }
+.dpb-opt b { font-weight: 600; font-size: 14px; }
+.dpb-opt small { font-size: 12px; color: var(--muted); }
+.dpb-opt[aria-pressed="true"] { border-color: var(--steer-blue); background: color-mix(in srgb, var(--steer-cyan) 16%, var(--surface)); box-shadow: inset 0 0 0 1px var(--steer-blue); }
+.dpb-go { padding: 4px 0 8px; }
+.dpb-phone { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 14px; font-size: 14px; }
+.dpb-rec { font-family: var(--font-mono); font-size: 12px; line-height: 1.5; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 420px; overflow: auto; }
+#dpb-desc { font: inherit; font-size: 14px; padding: 9px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); width: 100%; resize: vertical; }
+
+@media (max-width: 700px) {
+  .rtable-wrap.scroll { overflow-x: auto; }
+  .rtable.plain { display: table; font-size: 12px; }
+  .rtable.plain thead { display: table-header-group; }
+  .rtable.plain tbody { display: table-row-group; }
+  .rtable.plain tr { display: table-row; padding: 0; }
+  .rtable.plain th, .rtable.plain td { display: table-cell; padding: 8px 9px; border-top: 1px solid var(--line); white-space: nowrap; }
+  .rtable.plain td.v { background: none; min-width: 0; padding: 8px 9px; font-size: 12px; }
+}
+
 footer .inner { font-size: 12.5px; color: var(--muted); border-top: 1px solid var(--line); padding-block: 18px 40px; display: flex; flex-direction: column; gap: 6px; }
 footer a { color: inherit; }
 @media (prefers-reduced-motion: reduce) { .dial .sweep, .spinner { animation-duration: 6s; } .bar-row .t i, .tool-card { transition: none; } }
@@ -532,6 +563,7 @@ footer a { color: inherit; }
       <a href="#watch" data-route="watch">My domains</a>
       <a href="#status" data-route="status">Service status</a>
       <a href="#qr" data-route="qr">QR check</a>
+      <a href="#dpbreach" data-route="dpbreach">Data breach helper</a>
       <a href="#breach" data-route="breach">Breach check</a>
       <a href="#domain" data-route="domain">Email security</a>
       <a href="#password" data-route="password">Password check</a>
@@ -542,6 +574,7 @@ footer a { color: inherit; }
       <a href="#tenant" data-route="tenant">M365 tenant</a>
       <a href="#headers" data-route="headers">Email headers</a>
       <a href="#ce" data-route="ce">Cyber Essentials</a>
+      <a href="#subnet" data-route="subnet">Subnet calculator</a>
       <a href="#builder" data-route="builder">Record builder</a>
       <a href="#speed" data-route="speed">Speed test</a>
     </nav>
@@ -634,7 +667,7 @@ footer a { color: inherit; }
 
   let PREFILL = null;   // { route, value } handed from the full report to a tool
   let current = null;
-  const TITLES = { home: "Security Toolkit", report: "Full domain report", breach: "Breach check", domain: "Email security check", password: "Password check", website: "Website scan", dns: "DNS lookup", expiry: "Domain and certificate expiry", speed: "Speed test", builder: "DNS record builder", blacklist: "Blacklist check", watch: "My domains", status: "Service status", tenant: "Microsoft 365 tenant lookup", headers: "Email header analyser", ce: "Cyber Essentials tracker", qr: "QR code check" };
+  const TITLES = { home: "Security Toolkit", report: "Full domain report", breach: "Breach check", domain: "Email security check", password: "Password check", website: "Website scan", dns: "DNS lookup", expiry: "Domain and certificate expiry", speed: "Speed test", builder: "DNS record builder", blacklist: "Blacklist check", watch: "My domains", status: "Service status", tenant: "Microsoft 365 tenant lookup", headers: "Email header analyser", ce: "Cyber Essentials tracker", qr: "QR code check", dpbreach: "Data breach helper", subnet: "Subnet calculator" };
   function takePrefill(route) { if (PREFILL && PREFILL.route === route) { const v = PREFILL.value; PREFILL = null; return v; } return null; }
 
   // Plain-text summary of whatever result is on screen, for the share sheet
@@ -3411,11 +3444,348 @@ X-MS-Exchange-Organization-SCL: 5`;
   })();
 
 
+  // ================= Tool: Subnet calculator =================
+  const Subnet = (() => {
+    let dial, last = null;
+    const toInt = (ip) => ip.split(".").reduce((a, o) => a * 256 + Number(o), 0);
+    const toIp = (n) => [24, 16, 8, 0].map(s => Math.floor(n / 2 ** s) % 256).join(".");
+    const validIp = (s) => /^\d{1,3}(\.\d{1,3}){3}$/.test(s) && s.split(".").every(o => +o <= 255 && String(+o) === o.replace(/^0+(?=\d)/, ""));
+    const maskInt = (p) => p === 0 ? 0 : (2 ** 32 - 2 ** (32 - p));
+    function maskToPrefix(m) {
+      if (!validIp(m)) return null;
+      const bits = toInt(m).toString(2).padStart(32, "0");
+      if (/01/.test(bits)) { const inv = bits.replace(/[01]/g, b => b === "0" ? "1" : "0"); if (/01/.test(inv)) return null; return { prefix: inv.indexOf("0") < 0 ? 32 : inv.indexOf("0"), wildcard: true }; }
+      return { prefix: bits.indexOf("0") < 0 ? 32 : bits.indexOf("0"), wildcard: false };
+    }
+    function parse(input) {
+      const s = String(input || "").trim().replace(/\s+/g, " ");
+      let m = s.match(/^(\d{1,3}(?:\.\d{1,3}){3})\s*\/\s*(\d{1,2})$/);
+      if (m && validIp(m[1]) && +m[2] <= 32) return { ip: m[1], prefix: +m[2] };
+      m = s.match(/^(\d{1,3}(?:\.\d{1,3}){3})(?:\s*\/\s*|\s+)(\d{1,3}(?:\.\d{1,3}){3})$/);
+      if (m && validIp(m[1])) { const r = maskToPrefix(m[2]); if (r) return { ip: m[1], prefix: r.prefix, fromWildcard: r.wildcard }; return { error: "mask" }; }
+      m = s.match(/^(\d{1,3}(?:\.\d{1,3}){3})\s+(\d{1,2})$/);
+      if (m && validIp(m[1]) && +m[2] <= 32) return { ip: m[1], prefix: +m[2] };
+      if (validIp(s)) return { ip: s, prefix: 24, assumed: true };
+      return { error: /:/.test(s) ? "ipv6" : "format" };
+    }
+    function calc(ip, prefix) {
+      const n = toInt(ip), size = 2 ** (32 - prefix), mask = maskInt(prefix);
+      const net = n - (n % size), bc = net + size - 1;
+      const usable = prefix === 32 ? 1 : prefix === 31 ? 2 : size - 2;
+      const first = prefix >= 31 ? net : net + 1, lastU = prefix >= 31 ? bc : bc - 1;
+      return { ip, prefix, n, size, mask, net, bc, usable, first, last: lastU, hostIndex: n - net };
+    }
+    function kind(n) {
+      const inR = (a, p) => { const b = toInt(a), s = 2 ** (32 - p); return n >= b && n < b + s; };
+      if (inR("10.0.0.0", 8) || inR("172.16.0.0", 12) || inR("192.168.0.0", 16)) return ["Private", "RFC 1918 private range, used inside offices and homes."];
+      if (inR("100.64.0.0", 10)) return ["Carrier-grade NAT", "Shared address space used by ISPs (RFC 6598), often seen on 4G/5G routers."];
+      if (inR("127.0.0.0", 8)) return ["Loopback", "Refers to the device itself."];
+      if (inR("169.254.0.0", 16)) return ["Link-local", "Self-assigned when a device can't get an address from DHCP."];
+      if (inR("224.0.0.0", 4)) return ["Multicast", "Used for one-to-many traffic, not normal devices."];
+      if (inR("240.0.0.0", 4)) return ["Reserved", "Not usable on networks."];
+      if (inR("192.0.2.0", 24) || inR("198.51.100.0", 24) || inR("203.0.113.0", 24)) return ["Documentation", "Reserved for examples and documentation."];
+      if (inR("0.0.0.0", 8)) return ["This network", "Reserved; not used for devices."];
+      return ["Public", "Internet-routable address."];
+    }
+    function bitsRow(label, n, prefix, cls) {
+      const row = el("div", "bits-row"); row.append(el("span", "bits-l", label));
+      const b = n.toString(2).padStart(32, "0"), w = el("div", "bits");
+      for (let o = 0; o < 4; o++) {
+        const g = el("span", "oct");
+        for (let i = 0; i < 8; i++) { const k = o * 8 + i; g.append(el("i", k < prefix ? "nb" : "hb", b[k])); }
+        g.append(el("em", null, String(Math.floor(n / 2 ** (24 - o * 8)) % 256)));
+        w.append(g);
+      }
+      row.append(w); return row;
+    }
+    function render(input, c, flags) {
+      out.replaceChildren(); last = c;
+      const [k, kdesc] = kind(c.n);
+      dial.set({ value: "/" + c.prefix, sub: c.usable === 1 ? "1 HOST" : c.usable.toLocaleString("en-GB") + " HOSTS", colour: "#21b2e6" });
+      const title = c.prefix === 32 ? `${toIp(c.net)}/32 is a single address` : `${toIp(c.net)}/${c.prefix} · ${c.usable.toLocaleString("en-GB")} usable address${c.usable === 1 ? "" : "es"}`;
+      let body = c.prefix >= 31 ? (c.prefix === 31 ? `Point-to-point link: both ${toIp(c.net)} and ${toIp(c.bc)} are usable (RFC 3021).` : "A single host route.") : `Devices can use ${toIp(c.first)} to ${toIp(c.last)}.`;
+      if (c.n !== c.net && c.n !== c.bc && c.prefix < 31) body += ` ${c.ip} is host number ${c.hostIndex} in this network.`;
+      if (c.n === c.net && c.prefix < 31 && c.ip !== toIp(c.net)) {}
+      if (c.prefix < 31 && c.n === c.bc) body += ` ${c.ip} is the broadcast address, so it can't be given to a device.`;
+      if (c.prefix < 31 && c.n === c.net && input.indexOf("/") > 0) {}
+      const v = verdict(c.prefix < 31 && (c.n === c.bc) ? "warn" : "good", `IPv4 · ${k}`, title, body, false);
+      out.append(v);
+      if (flags.assumed) out.append(el("p", "note warnnote", "No mask was given, so /24 (255.255.255.0) has been assumed. Add /mask to change it."));
+      if (flags.fromWildcard) out.append(el("p", "note", "That looked like a wildcard mask (as used in Cisco ACLs), so it's been read as one."));
+      const sf = figures([[toIp(c.net), "network address"], [toIp(c.bc), "broadcast address"], [toIp(c.mask), "subnet mask"], [c.usable.toLocaleString("en-GB"), "usable hosts"]]); sf.classList.add("textfigs"); out.append(sf);
+      const g2 = el("div", "grid2");
+      const pd = panel("Details", kdesc);
+      const dl = el("dl", "kv");
+      const rows = [["CIDR", `${toIp(c.net)}/${c.prefix}`], ["Subnet mask", toIp(c.mask)], ["Wildcard mask", toIp(2 ** 32 - 1 - c.mask)], ["Network", toIp(c.net)], ["First usable", toIp(c.first)], ["Last usable", toIp(c.last)], ["Broadcast", c.prefix >= 31 ? "None" : toIp(c.bc)], ["Total addresses", c.size.toLocaleString("en-GB")], ["Usable hosts", c.usable.toLocaleString("en-GB")], ["Address type", k]];
+      if (c.prefix <= 30) rows.push(["Gateway (usual)", `${toIp(c.first)} or ${toIp(c.last)}`]);
+      rows.forEach(([a, b]) => { dl.append(el("dt", null, a)); const d = el("dd"); d.append(el("code", null, b)); dl.append(d); });
+      pd.append(dl);
+      const sumText = rows.map(([a, b]) => `${a}: ${b}`).join("\n");
+      const pr = el("div", "genrow"); pr.style.marginTop = "12px"; pr.append(copyButton(sumText, "Copy details")); pd.append(pr);
+      const pb = panel("In binary", "Cyan bits are the network part, grey bits are for hosts.");
+      pb.append(bitsRow("Address", c.n, c.prefix), bitsRow("Mask", c.mask, c.prefix));
+      const chk = el("div", "field2"); chk.style.marginTop = "16px";
+      const lab = el("label", null, "Is an address in this range?"); lab.htmlFor = "subnet-test";
+      const ti = el("input"); ti.id = "subnet-test"; ti.type = "text"; ti.inputMode = "decimal"; ti.placeholder = "e.g. " + toIp(c.first + Math.min(4, Math.max(0, c.usable - 1)));
+      const res = el("span", "pill"); res.style.alignSelf = "flex-start";
+      const test = () => { const v2 = ti.value.trim(); if (!v2) { res.textContent = ""; res.className = "pill"; res.hidden = true; return; } res.hidden = false;
+        if (!validIp(v2)) { res.className = "pill"; res.textContent = "Not a valid IPv4 address"; return; }
+        const x = toInt(v2), inside = x >= c.net && x <= c.bc;
+        res.className = "pill " + (inside ? "good" : "bad");
+        res.textContent = inside ? (c.prefix < 31 && x === c.net ? "In range, but it's the network address" : c.prefix < 31 && x === c.bc ? "In range, but it's the broadcast address" : `Yes, host ${x - c.net} of ${c.usable}`) : "No, outside this range"; };
+      ti.addEventListener("input", test); res.hidden = true;
+      chk.append(lab, ti, res); pb.append(chk);
+      g2.append(pd, pb); out.append(g2);
+      // Split
+      if (c.prefix <= 30) {
+        const ps = panel("Split into smaller subnets", "Handy for planning VLANs, for example staff, guests, phones and cameras.");
+        const sel = el("select"); sel.id = "subnet-split";
+        for (let p = c.prefix + 1; p <= Math.min(c.prefix + 10, 30); p++) { const o = el("option", null, `/${p} · ${(2 ** (p - c.prefix)).toLocaleString("en-GB")} subnets of ${(2 ** (32 - p) - 2).toLocaleString("en-GB")} hosts`); o.value = p; sel.append(o); }
+        const pick = Math.min(Math.max(c.prefix + 1, 24), 30); sel.value = String(pick <= Math.min(c.prefix + 10, 30) ? pick : c.prefix + 1);
+        const f = el("div", "field2"); const l2 = el("label", null, "Split into"); l2.htmlFor = "subnet-split"; f.append(l2, sel);
+        const tw = el("div", "rtable-wrap scroll"); tw.style.marginTop = "12px";
+        const acts = el("div", "genrow"); acts.style.marginTop = "12px";
+        let csv = "";
+        const draw = () => {
+          const p = +sel.value, sz = 2 ** (32 - p), count = 2 ** (p - c.prefix), show = Math.min(count, 64);
+          const t = el("table", "rtable plain"); t.innerHTML = "<thead><tr><th>#</th><th>Network</th><th>Usable range</th><th>Broadcast</th></tr></thead>";
+          const tb = el("tbody"); const lines = ["Subnet,Network,First usable,Last usable,Broadcast"];
+          for (let i = 0; i < count; i++) {
+            const nn = c.net + i * sz, bb = nn + sz - 1;
+            lines.push(`${i + 1},${toIp(nn)}/${p},${toIp(nn + 1)},${toIp(bb - 1)},${toIp(bb)}`);
+            if (i < show) { const tr = el("tr"); tr.append(el("td", "ttl", String(i + 1)), el("td", "n", `${toIp(nn)}/${p}`), el("td", "v", `${toIp(nn + 1)} – ${toIp(bb - 1)}`), el("td", "n", toIp(bb))); tb.append(tr); }
+          }
+          t.append(tb); tw.replaceChildren(t); csv = lines.join("\n");
+          acts.replaceChildren(copyButton(() => csv, "Copy as CSV"));
+          if (count > show) acts.append(el("span", "note", `Showing the first ${show} of ${count.toLocaleString("en-GB")}. Copy as CSV includes them all.`));
+        };
+        sel.addEventListener("change", draw); draw();
+        ps.append(f, tw, acts); out.append(ps);
+      }
+      const pq = panel("Quick reference", "Common masks in small business networks.");
+      const qt = el("div", "rtable-wrap scroll"); const q = el("table", "rtable plain");
+      q.innerHTML = "<thead><tr><th>CIDR</th><th>Mask</th><th>Usable hosts</th><th>Typical use</th></tr></thead>";
+      const qb = el("tbody");
+      [[22, "Larger office or campus"], [23, "Office with 250+ devices"], [24, "Typical office or home network"], [25, "Half a /24, e.g. one VLAN"], [26, "VLAN for 30 to 60 devices"], [27, "Phones or printers VLAN"], [28, "Small VLAN or DMZ"], [29, "Block of public IPs from an ISP"], [30, "Link between two routers"]]
+        .forEach(([p, use]) => { const tr = el("tr"); tr.append(el("td", "n", "/" + p), el("td", "n", toIp(maskInt(p))), el("td", "ttl", (2 ** (32 - p) - 2).toLocaleString("en-GB")), el("td", null, use)); if (p === c.prefix) tr.className = "hl-row"; qb.append(tr); });
+      q.append(qb); qt.append(q); pq.append(qt); out.append(pq);
+    }
+    function run(v, input) {
+      const r = parse(v);
+      if (r.error) { dial.set(); return errorBox(r.error === "ipv6" ? "IPv6 isn't supported yet" : r.error === "mask" ? "That mask isn't valid" : "That doesn't look like an IPv4 range", r.error === "ipv6" ? "Enter an IPv4 address such as 192.168.1.0/24." : r.error === "mask" ? "A subnet mask is a run of 1s then 0s, like 255.255.255.0 or 255.255.252.0." : "Try 192.168.10.0/24, 10.0.0.5 255.255.252.0 or just an IP address."); }
+      render(v, calc(r.ip, r.prefix), r);
+      if (input && r.assumed) input.value = r.ip + "/24";
+    }
+    function mount() {
+      const f = searchForm({ id: "subnet-input", label: "IP address and mask", placeholder: "192.168.10.0/24 or 10.0.0.5 255.255.252.0", button: "Calculate", inputmode: "text" });
+      dial = buildHero({ eyebrow: "Subnet calculator", title: 'Work out any <span class="hl">IP range</span>.', lede: "Enter an address with a CIDR prefix or subnet mask to get the network, broadcast and usable range, see it in binary, check whether an address fits, and split it into VLAN-sized subnets.", form: f.form,
+        fine: [document.createTextNode("Works offline. Accepts 10.0.0.0/22, 10.0.0.5 255.255.252.0 or wildcard masks like 0.0.3.255.")] });
+      f.input.value = "192.168.10.57/23";
+      f.form.addEventListener("submit", (e) => { e.preventDefault(); run(f.input.value, f.input); });
+      run(f.input.value, f.input);
+      foot.replaceChildren(el("div", null, "IPv4 only. /31 networks are treated as point-to-point links with two usable addresses (RFC 3021), and /32 as a single host."));
+      const pre = takePrefill("subnet"); if (pre) { f.input.value = pre; run(pre, f.input); }
+    }
+    return { mount, parse, calc };
+  })();
+
+
+  // ================= Tool: Data breach helper =================
+  const DPBreach = (() => {
+    let dial, answers = null, view = "form";
+    const ICO_REPORT = "https://ico.org.uk/for-organisations/report-a-breach/personal-data-breach/";
+    const ICO_SELF = "https://ico.org.uk/for-organisations/report-a-breach/personal-data-breach-assessment/";
+    const ICO_GUIDE = "https://ico.org.uk/for-organisations/report-a-breach/personal-data-breach/personal-data-breaches-a-guide/";
+    const Q = [
+      { id: "what", title: "What happened?", multi: false, opts: [
+        ["misdirected", "Sent to the wrong person", "Email, post, file share or a wrong attachment"], ["device", "Device or paperwork lost or stolen", "Laptop, phone, USB stick, files"],
+        ["cyber", "Cyber attack", "Hacked mailbox, malware or ransomware"], ["access", "Someone saw data they shouldn't have", "Staff browsing records, wrong permissions"],
+        ["published", "Published or shared publicly by mistake", "Website, social media, open link"], ["unavailable", "Data lost, destroyed or unavailable", "Deleted, corrupted or locked, but nobody saw it"],
+        ["other", "Something else", ""]] },
+      { id: "people", title: "How many people's data is involved?", multi: false, opts: [["1", "One person"], ["10", "2 to 10"], ["100", "11 to 100"], ["1000", "101 to 1,000"], ["more", "Over 1,000"], ["unknown", "Not sure yet"]] },
+      { id: "data", title: "What kind of information?", hint: "Tick everything that applies.", multi: true, opts: [
+        ["contact", "Names and contact details"], ["financial", "Bank or card details"], ["id", "ID documents or National Insurance numbers"], ["login", "Passwords or login details"],
+        ["special", "Health, ethnicity, religion, sexuality, biometric or trade union information", "Special category data"], ["criminal", "Criminal records or allegations"],
+        ["children", "Children's information"], ["vulnerable", "About vulnerable people", "Safeguarding, social care, support needs"], ["other", "Other personal information", "HR records, notes, photos"]] },
+      { id: "protect", title: "Was it protected?", multi: false, opts: [
+        ["encrypted", "Strongly encrypted", "And the key or password wasn't exposed"], ["weak", "Password-protected, but weakly", "Simple or shared password, sent with the file"], ["none", "Not protected"], ["unknown", "Not sure"]] },
+      { id: "contain", title: "Is it contained?", multi: false, opts: [
+        ["recovered", "Recovered, or confirmed deleted", "The recipient has confirmed in writing"], ["trusted", "With a trusted recipient", "Another professional, not confirmed deleted"],
+        ["out", "Still out there", "Unknown recipient, criminals, or published"], ["restored", "Restored from backup", "Data was unavailable, now back"], ["unknown", "Not sure yet"]] },
+      { id: "effects", title: "What could it lead to for the people involved?", hint: "Tick everything realistic.", multi: true, opts: [
+        ["none", "No realistic harm"], ["distress", "Embarrassment or distress"], ["financial", "Fraud or financial loss"], ["identity", "Identity theft"],
+        ["discrimination", "Discrimination, or damage to reputation or job"], ["safety", "Physical harm or safety risk", "e.g. an address revealed to someone dangerous"], ["access", "Can't access services or their records"], ["unknown", "Not sure"]] }
+    ];
+    const label = (qid, v) => { const q = Q.find(x => x.id === qid); const o = q.opts.find(x => x[0] === v); return o ? o[1] : v; };
+    const fresh = () => ({ org: "", desc: "", aware: localIso(new Date()), what: null, people: null, data: [], protect: null, contain: null, effects: [] });
+    function localIso(d) { const p = (n) => String(n).padStart(2, "0"); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`; }
+    const fmtWhen = (d) => d.toLocaleString("en-GB", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+
+    function assess(a) {
+      const W = { contact: 1, other: 1, financial: 3, id: 3, login: 3, special: 4, criminal: 4 };
+      let sens = Math.max(0, ...a.data.map(d => W[d] || 0));
+      if (a.data.includes("children")) sens += 1;
+      if (a.data.includes("vulnerable")) sens += 1;
+      if (a.data.length === 1 && (a.data[0] === "children" || a.data[0] === "vulnerable")) sens += 1;
+      const vol = { "1": 0, "10": 1, "100": 2, "1000": 3, more: 4, unknown: 2 }[a.people] ?? 0;
+      const cont = { recovered: -2, trusted: -1, out: 2, restored: -1, unknown: 1 }[a.contain] ?? 0;
+      const typ = { cyber: 2, published: 2, access: 1 }[a.what] || 0;
+      const EW = { none: 0, distress: 2, financial: 3, identity: 3, discrimination: 3, safety: 5, access: 2, unknown: 1 };
+      const eff = Math.max(0, ...a.effects.map(e => EW[e] ?? 0)) + (a.effects.filter(e => !["none", "unknown"].includes(e)).length >= 3 ? 1 : 0);
+      const enc = a.protect === "encrypted", unknowns = [a.people, a.protect, a.contain].filter(x => x === "unknown").length + (a.effects.includes("unknown") ? 1 : 0);
+      let score = sens + vol + cont + typ + eff + (enc ? -5 : a.protect === "none" ? 1 : 0);
+      const reasons = [];
+      const sensName = a.data.filter(d => ["special", "criminal", "financial", "id", "login", "children", "vulnerable"].includes(d)).map(d => label("data", d).toLowerCase());
+      if (sensName.length) reasons.push({ status: "warn", name: "Sensitive information involved", what: `Includes ${sensName.slice(0, 3).join("; ")}. This raises the likely harm.` });
+      else reasons.push({ status: "pass", name: "Basic personal information only", what: "Names and contact details carry less risk on their own." });
+      if (vol >= 2) reasons.push({ status: "warn", name: a.people === "unknown" ? "Number of people not known yet" : `${label("people", a.people)} people affected`, what: "More people means more potential harm and a higher chance the ICO expects a report." });
+      if (enc) reasons.push({ status: "pass", name: "Strongly encrypted", what: "If the key wasn't exposed, the data is unreadable. This is the strongest reason a breach is unlikely to cause harm." });
+      else if (a.protect === "weak") reasons.push({ status: "warn", name: "Only weakly protected", what: "A simple or shared password gives little real protection." });
+      else if (a.protect === "none") reasons.push({ status: "fail", name: "Not protected", what: "Anyone who has the data can read it." });
+      if (a.contain === "recovered") reasons.push({ status: "pass", name: "Contained", what: "Recovered or confirmed deleted. Keep the confirmation with your records." });
+      else if (a.contain === "out") reasons.push(enc ? { status: "info", name: "Not recovered", what: "Whoever has it can't read it while the encryption key stays safe. Note how you know the key wasn't exposed.", label: "Note" } : { status: "fail", name: "Not contained", what: "The information may still be used by whoever has it." });
+      else if (a.contain === "trusted") reasons.push({ status: "info", name: "With a trusted recipient", what: "Ask them to confirm in writing that it's been deleted.", label: "Action" });
+      if (typ === 2) reasons.push({ status: "fail", name: a.what === "cyber" ? "Caused by a cyber attack" : "Made public", what: a.what === "cyber" ? "Attackers often copy data before encrypting it, so assume it may have been taken unless you can show otherwise." : "Once public, data can be copied and can't be fully recalled." });
+      const effNames = a.effects.filter(e => !["none", "unknown"].includes(e)).map(e => label("effects", e).toLowerCase());
+      if (effNames.length) reasons.push({ status: a.effects.includes("safety") ? "fail" : "warn", name: "Possible harm to people", what: `Could lead to ${effNames.join("; ")}.` });
+      else if (a.effects.includes("none")) reasons.push({ status: "pass", name: "No realistic harm identified", what: "Record why you think so in your breach log." });
+      if (unknowns >= 2) reasons.push({ status: "warn", name: "Several answers are “not sure”", what: "The ICO's advice is to report early and update later rather than wait for every detail." });
+
+      let level;
+      const highSens = a.data.some(d => ["special", "criminal"].includes(d)) || (a.data.includes("children") || a.data.includes("vulnerable")) && sens >= 3;
+      if (a.effects.includes("safety") || score >= 11 || (highSens && a.contain !== "recovered" && !enc && score >= 8) || (a.what === "cyber" && ["financial", "id", "login", "special"].some(d => a.data.includes(d)) && !enc && a.contain !== "recovered")) level = "high";
+      else if ((score <= 3 && sens <= 1 && !effNames.length && unknowns < 2) || (enc && !effNames.length && a.what !== "unavailable" && unknowns < 2)) level = "none";
+      else level = "report";
+      if (a.what === "unavailable" && a.contain === "restored" && !effNames.length && level !== "high" && unknowns < 2 && a.people !== "more") level = "none";
+      return { level, score, reasons };
+    }
+
+    function renderForm() {
+      view = "form"; out.replaceChildren();
+      dial.set({ value: "72", sub: "HOURS TO REPORT", colour: "#ffffff" });
+      const p0 = panel("About the breach", "Optional, but it goes into your breach log record.");
+      const fields = el("div", "fields2");
+      const mk = (id, lab, val, type, ph, key) => { const f = el("div", "field2"); const l = el("label", null, lab); l.htmlFor = id; const i = el("input"); i.id = id; i.type = type; i.value = val; if (ph) i.placeholder = ph; i.addEventListener("input", () => { answers[key] = i.value; }); f.append(l, i); return f; };
+      fields.append(mk("dpb-org", "Organisation", answers.org, "text", "e.g. Client Ltd", "org"), mk("dpb-aware", "When did you become aware?", answers.aware, "datetime-local", "", "aware"));
+      const fd = el("div", "field2"); fd.style.marginTop = "14px"; const ld = el("label", null, "What happened, in a sentence"); ld.htmlFor = "dpb-desc";
+      const ta = el("textarea"); ta.id = "dpb-desc"; ta.rows = 2; ta.value = answers.desc; ta.placeholder = "e.g. A spreadsheet of client addresses was emailed to the wrong customer"; ta.addEventListener("input", () => { answers.desc = ta.value; });
+      fd.append(ld, ta); p0.append(fields, fd); out.append(p0);
+      Q.forEach((q, i) => {
+        const p = panel(`${i + 1}. ${q.title}`, q.hint || (q.multi ? "" : "Pick one."));
+        const g = el("div", "dpb-opts");
+        const btns = q.opts.map(([v, t, sub]) => {
+          const b = el("button", "dpb-opt"); b.type = "button"; b.setAttribute("aria-pressed", String(q.multi ? answers[q.id].includes(v) : answers[q.id] === v));
+          b.append(el("b", null, t)); if (sub) b.append(el("small", null, sub));
+          b.addEventListener("click", () => {
+            if (q.multi) {
+              let arr = answers[q.id].slice();
+              if (arr.includes(v)) arr = arr.filter(x => x !== v);
+              else { arr.push(v); if (v === "none" || v === "unknown") arr = [v]; else arr = arr.filter(x => x !== "none" && x !== "unknown"); }
+              answers[q.id] = arr; btns.forEach((bb, j) => bb.setAttribute("aria-pressed", String(arr.includes(q.opts[j][0]))));
+            } else { answers[q.id] = v; btns.forEach(bb => bb.setAttribute("aria-pressed", String(bb === b))); }
+            msg.textContent = "";
+          });
+          g.append(b); return b;
+        });
+        p.append(g); out.append(p);
+      });
+      const row = el("div", "genrow dpb-go");
+      const go = el("button", "btnp", "Get the recommendation"); go.type = "button";
+      const reset = el("button", "copybtn", "Start again"); reset.type = "button"; reset.addEventListener("click", () => { answers = fresh(); renderForm(); window.scrollTo({ top: out.offsetTop - 80, behavior: "smooth" }); });
+      const msg = el("span", "note warnnote");
+      go.addEventListener("click", () => {
+        const miss = Q.filter(q => q.multi ? !answers[q.id].length : !answers[q.id]);
+        if (miss.length) { msg.textContent = `Answer question${miss.length === 1 ? "" : "s"} ${miss.map(q => Q.indexOf(q) + 1).join(", ")} first.`; return; }
+        renderResult(false); window.scrollTo({ top: out.offsetTop - 80, behavior: "smooth" });
+      });
+      row.append(go, reset, msg); out.append(row);
+    }
+
+    function record(a, r, deadline) {
+      const L = (q) => q.multi ? a[q.id].map(v => label(q.id, v)).join("; ") : label(q.id, a[q.id]);
+      const outcome = r.level === "high" ? "Likely high risk to individuals: report to the ICO and inform the people affected without undue delay." : r.level === "report" ? "Likely risk to individuals: report to the ICO." : "Unlikely to result in a risk to individuals: record internally, no report to the ICO.";
+      return [
+        "PERSONAL DATA BREACH RECORD", "",
+        `Organisation: ${a.org || "—"}`, `Recorded: ${new Date().toLocaleString("en-GB")}`,
+        `Became aware: ${a.aware ? new Date(a.aware).toLocaleString("en-GB") : "—"}`,
+        `ICO deadline (72 hours): ${deadline ? deadline.toLocaleString("en-GB") : "—"}`, "",
+        `Summary: ${a.desc || "—"}`, `What happened: ${L(Q[0])}`, `People affected: ${L(Q[1])}`, `Information involved: ${L(Q[2])}`,
+        `Protection: ${L(Q[3])}`, `Containment: ${L(Q[4])}`, `Likely consequences: ${L(Q[5])}`, "",
+        `Assessment: ${outcome}`, "Reasoning:", ...r.reasons.map(x => `- ${x.name}: ${x.what}`), "",
+        "Reported to the ICO: Yes / No   Date and reference: ",
+        "People affected informed: Yes / No / Not required   Date: ",
+        "Actions taken to contain and prevent a repeat: ", "", "Decision made by: ",
+        "", "Prepared with the Steer IT data breach helper. Guidance only, not legal advice."
+      ].join("\n");
+    }
+
+    function renderResult(isExample) {
+      view = "result"; out.replaceChildren();
+      const a = answers, r = assess(a);
+      const awareD = a.aware ? new Date(a.aware) : null, deadline = awareD && !isNaN(awareD) ? new Date(awareD.getTime() + 72 * 3600e3) : null;
+      const hoursLeft = deadline ? (deadline - Date.now()) / 3600e3 : null;
+      const st = r.level === "high" ? "bad" : r.level === "report" ? "warn" : "good";
+      const tag = r.level === "high" ? "Report and tell people" : r.level === "report" ? "Report to the ICO" : "Record only";
+      const title = r.level === "high" ? "Report to the ICO, and tell the people affected" : r.level === "report" ? "Report this to the ICO within 72 hours" : "Record it, but a report probably isn't needed";
+      const body = r.level === "high" ? "This looks likely to cause a high risk to the people involved. Report it to the ICO and contact them without undue delay so they can protect themselves." :
+        r.level === "report" ? "This looks likely to cause some risk to the people involved, so it should be reported. If you don't have every detail yet, report now and update the ICO later." :
+        "From your answers it's unlikely to put anyone at risk. You must still record it in your breach log with your reasons. Report it if anything changes.";
+      dial.set(deadline && r.level !== "none" ? { value: hoursLeft > 0 ? Math.floor(hoursLeft) : "0", sub: hoursLeft > 0 ? "HOURS LEFT" : "OVERDUE", colour: hoursLeft > 24 ? "#f3b75c" : "#ff8b77" } : { value: r.level === "none" ? "LOG" : "?", sub: r.level === "none" ? "RECORD ONLY" : "SET A TIME", colour: r.level === "none" ? "#6fd59c" : "#ffffff" });
+      const v = verdict(st, tag, title, body, isExample);
+      const edit = el("button", "sharebtn", "Change answers"); edit.type = "button"; edit.addEventListener("click", () => { if (isExample) answers = fresh(); renderForm(); window.scrollTo({ top: out.offsetTop - 80, behavior: "smooth" }); });
+      v.querySelector(".txt").append(edit); out.append(v);
+      const dl = deadline ? fmtWhen(deadline) : "—";
+      const left = hoursLeft == null ? "—" : hoursLeft > 0 ? `${Math.floor(hoursLeft)} h ${Math.floor((hoursLeft % 1) * 60)} m` : `${Math.floor(-hoursLeft)} h overdue`;
+      const bf = figures([[r.level === "none" ? "Not needed" : dl, "report to the ICO by", r.level === "none" ? "var(--good)" : ""], [r.level === "none" ? "—" : left, r.level === "none" ? "time left" : hoursLeft > 0 ? "time left" : "past the 72 hours", r.level === "none" ? "" : hoursLeft > 24 ? "var(--warn)" : "var(--bad)"], [label("people", a.people), "people affected"], [r.level === "high" ? "Yes" : "Not required", "tell the people affected", r.level === "high" ? "var(--bad)" : ""]]); bf.classList.add("textfigs"); out.append(bf);
+      if (hoursLeft != null && hoursLeft <= 0 && r.level !== "none") out.append(el("p", "note warnnote", "The 72 hours have passed. Report it now anyway and explain the reasons for the delay in your report."));
+      const g2 = el("div", "grid2");
+      const p1 = panel("Why", "The main factors in your answers.");
+      const order = { fail: 0, warn: 1, info: 2, pass: 3 };
+      const RL = { fail: "Raises risk", warn: "Adds risk", pass: "Lowers risk" };
+      p1.append(checkList(r.reasons.slice().sort((x, y) => order[x.status] - order[y.status]).map(x => ({ ...x, label: x.label || RL[x.status] }))));
+      const p2 = panel("Report it", r.level === "none" ? "Not needed on these answers, but here if anything changes." : "Report online. You can update the report later.");
+      const links = el("div", "links");
+      links.append(extA("Report a breach to the ICO ↗", ICO_REPORT), extA("ICO self-assessment ↗", ICO_SELF), extA("ICO breach guide ↗", ICO_GUIDE));
+      p2.append(links);
+      const ph = el("div", "dpb-phone"); ph.append(el("span", null, "ICO helpline (Mon to Fri): "), el("code", "tid", "0303 123 1113"), copyButton("0303 123 1113")); p2.append(ph);
+      g2.append(p1, p2); out.append(g2);
+      const steps = [["Contain it", "recall or ask for deletion, remote-wipe devices, reset passwords and remove access."], ["Keep evidence", "emails, logs and timings. Don't delete anything that shows what happened."]];
+      if (r.level !== "none") steps.push(["Report to the ICO", `by ${dl}. Report early with what you know and update later.`]);
+      if (r.level === "high") steps.push(["Tell the people affected", "in plain language: what happened, what it could mean for them, what you're doing and what they can do to protect themselves."]);
+      if (a.what === "cyber") steps.push(["Report the crime", "to Action Fraud (or Police Scotland), and tell your cyber insurer and bank if relevant."]);
+      steps.push(["Record it", "in your breach log, even if you don't report it. Copy the record below."]);
+      steps.push(["Stop it happening again", "training, MFA, encryption, or changing the process that failed."]);
+      out.append(stepsPanel("What to do now", "In this order.", steps));
+      const pr = panel("Breach log record", "Copy into your breach log, then fill in the last lines.");
+      const text = record(a, r, deadline);
+      const pre = el("pre", "dpb-rec", text); pr.append(pre);
+      const pa = el("div", "genrow"); pa.style.marginTop = "12px"; pa.append(copyButton(text, "Copy record")); pr.append(pa);
+      out.append(pr);
+      out.append(cta("Dealing with a breach? Steer IT can help contain it, investigate what happened and put fixes in place so it doesn't happen again."));
+    }
+    const SAMPLE = () => ({ org: "Example Primary School", desc: "A pupil's SEN support plan was emailed to the wrong parent.", aware: localIso(new Date(Date.now() - 5 * 3600e3)), what: "misdirected", people: "1", data: ["special", "children", "contact"], protect: "none", contain: "trusted", effects: ["distress"] });
+    function mount() {
+      answers = answers || fresh();
+      const row = el("div", "start-row");
+      const start = el("button", "primary", view === "result" ? "Start a new assessment" : "Start the questions"); start.type = "button";
+      start.addEventListener("click", () => { answers = fresh(); renderForm(); window.scrollTo({ top: out.offsetTop - 80, behavior: "smooth" }); });
+      row.append(start);
+      dial = buildHero({ eyebrow: "Data breach helper", title: 'Do you need to <span class="hl">tell the ICO</span>?', lede: "Answer six quick questions about a personal data breach. You'll get a recommendation on reporting it to the ICO and telling the people affected, your 72-hour deadline, and a ready-made entry for your breach log.", form: row,
+        fine: [document.createTextNode("Nothing you enter is saved or sent. Guidance only, not legal advice: if in doubt, report. "), exLink("See an example result", () => { answers = SAMPLE(); renderResult(true); })] });
+      if (view === "result" && answers.what) renderResult(false); else renderForm();
+      foot.replaceChildren(el("div", null, "Based on the ICO's guidance for UK GDPR personal data breaches: report within 72 hours of becoming aware unless the breach is unlikely to result in a risk to people's rights and freedoms, tell people directly when the risk is high, and record every breach. Health and care organisations in England report through the Data Security and Protection Toolkit instead."));
+    }
+    return { mount, assess };
+  })();
+
+
   // ================= Dashboard =================
   const Home = (() => {
     const ART = {
       breach: '<svg viewBox="0 0 48 48" fill="none" stroke="#21b2e6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="11" width="36" height="26" rx="4"/><path d="M7 13l17 13 17-13"/><circle cx="37" cy="35" r="8" fill="#0a3550" stroke="#ff8b77"/><path d="M37 31v5M37 39v.1" stroke="#ff8b77"/></svg>',
       qr: '<svg viewBox="0 0 48 48" fill="none" stroke="#21b2e6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="7" width="12" height="12" rx="1.5"/><rect x="29" y="7" width="12" height="12" rx="1.5"/><rect x="7" y="29" width="12" height="12" rx="1.5"/><path d="M29 29h4v4M37 29h4M29 37h4v4M41 35v6h-4"/><path d="M4 24h40" stroke="#6fd59c"/></svg>',
+      dpbreach: '<svg viewBox="0 0 48 48" fill="none" stroke="#21b2e6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5h17l9 9v29H12z"/><path d="M29 5v9h9"/><path d="M18 22h14M18 28h10"/><circle cx="35" cy="36" r="8" fill="#0a3550" stroke="#f3b75c"/><path d="M35 32v4.5l2.5 1.5" stroke="#f3b75c"/></svg>',
+      subnet: '<svg viewBox="0 0 48 48" fill="none" stroke="#21b2e6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="17" y="5" width="14" height="10" rx="2"/><rect x="5" y="33" width="12" height="10" rx="2"/><rect x="18" y="33" width="12" height="10" rx="2"/><rect x="31" y="33" width="12" height="10" rx="2"/><path d="M24 15v9M11 33v-5h26v5M24 24v9"/></svg>',
       domain: '<svg viewBox="0 0 48 48" fill="none" stroke="#21b2e6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M24 5l15 6v11c0 10-6.5 17-15 21-8.5-4-15-11-15-21V11z"/><rect x="15" y="18" width="18" height="13" rx="2"/><path d="M15.5 19l8.5 6 8.5-6" /></svg>',
       password: '<svg viewBox="0 0 48 48" fill="none" stroke="#21b2e6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="21" width="30" height="21" rx="4"/><path d="M15 21v-6a9 9 0 0118 0v6"/><circle cx="17" cy="31.5" r="1.6" fill="#21b2e6"/><circle cx="24" cy="31.5" r="1.6" fill="#21b2e6"/><circle cx="31" cy="31.5" r="1.6" fill="#21b2e6"/></svg>',
       website: '<svg viewBox="0 0 48 48" fill="none" stroke="#21b2e6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="9" width="38" height="30" rx="4"/><path d="M5 17h38"/><circle cx="10" cy="13" r=".8" fill="#21b2e6"/><circle cx="14" cy="13" r=".8" fill="#21b2e6"/><path d="M17 29l5 5 10-11" stroke="#6fd59c"/></svg>',
@@ -3440,6 +3810,8 @@ X-MS-Exchange-Organization-SCL: 5`;
       { id: "ce", q: "Who's certified, and when is it due?", title: "Cyber Essentials tracker", text: "Track every client's Cyber Essentials and Plus certificates, see renewals coming up and verify on IASME's register.", tags: ["CE", "CE Plus", "Renewals"] },
       { id: "status", q: "Is it them, or is it us?", title: "Service status", text: "Live status for Microsoft 365, TeamViewer, Cloudflare and other services you choose. Anything with a major outage turns red, here and on the Status tab.", tags: ["Microsoft 365", "TeamViewer", "Cloudflare", "Pick your own"], wide: true },
       { id: "watch", q: "What's changed since last time?", title: "My domains", text: "Save the domains you look after on this device, re-check them in one tap and see grade changes and anything about to expire.", tags: ["Saved list", "Re-check all", "Changes"] },
+      { id: "dpbreach", q: "Do we need to report this breach?", title: "Data breach helper", text: "Six quick questions about a personal data breach tell you whether to report it to the ICO and tell the people affected, with your 72-hour deadline and a breach log entry.", tags: ["ICO", "72 hours", "Breach log"] },
+      { id: "subnet", q: "What's in this IP range?", title: "Subnet calculator", text: "Network, broadcast and usable range for any IPv4 address and mask, shown in binary, with a range checker and VLAN splitting.", tags: ["CIDR", "Masks", "VLAN planning"] },
       { id: "qr", q: "Is this QR code safe to tap?", title: "QR code check", text: "Scan a QR code with the camera or upload a photo to see where it really goes and spot QR phishing before anyone taps it.", tags: ["Camera", "Quishing", "Look-alikes"] },
       { id: "breach", q: "Has my email been leaked?", title: "Breach check", text: "Find out if an email address appears in known data breaches or leaked dumps, what was exposed and when.", tags: ["Breaches", "Paste dumps", "Risk score"] },
       { id: "domain", q: "Can someone send email as me?", title: "Email security check", text: "Tests your domain's SPF, DKIM, DMARC and MTA-STS setup to see whether criminals could impersonate you by email.", tags: ["SPF", "DKIM", "DMARC", "MTA-STS"] },
@@ -3454,8 +3826,8 @@ X-MS-Exchange-Organization-SCL: 5`;
       const a1 = el("a", "solid", "Run a full domain report"); a1.href = "#report"; a1.dataset.route = "report";
       const a2 = el("a", "ghost", "Check an email for breaches"); a2.href = "#breach"; a2.dataset.route = "breach";
       ctas.append(a1, a2);
-      const dial = buildHero({ eyebrow: "Steer IT Security Toolkit", title: 'Sixteen free tools. <span class="hl">A few minutes.</span> A clear picture of your IT.', lede: "Run the same quick checks we use when we onboard a new client. Pick a section below to see its tools.", ctas });
-      dial.set({ value: "16", sub: "FREE TOOLS" });
+      const dial = buildHero({ eyebrow: "Steer IT Security Toolkit", title: 'Eighteen free tools. <span class="hl">A few minutes.</span> A clear picture of your IT.', lede: "Run the same quick checks we use when we onboard a new client. Pick a section below to see its tools.", ctas });
+      dial.set({ value: "18", sub: "FREE TOOLS" });
       out.replaceChildren();
       const banner = el("div"); out.append(banner);
       const ceA = CyberEss.alerts();
@@ -3473,8 +3845,8 @@ X-MS-Exchange-Organization-SCL: 5`;
       }).catch(() => {});
       const SECTIONS = [
         { id: "domain", title: "Domain and email", blurb: "Grades, Microsoft 365, email security, headers, DNS, blacklists and renewals", tools: ["report", "watch", "tenant", "domain", "headers", "builder", "blacklist", "website", "dns", "expiry"], art: "report" },
-        { id: "security", title: "Security", blurb: "QR codes, leaked accounts, password strength and a generator", tools: ["qr", "breach", "password"], art: "password" },
-        { id: "network", title: "Services and network", blurb: "Live outages, Cyber Essentials renewals and internet speed", tools: ["status", "ce", "speed"], art: "status" }
+        { id: "security", title: "Security", blurb: "QR codes, data breach reporting, leaked accounts and passwords", tools: ["qr", "dpbreach", "breach", "password"], art: "password" },
+        { id: "network", title: "Services and network", blurb: "Live outages, Cyber Essentials, subnets and internet speed", tools: ["status", "ce", "subnet", "speed"], art: "status" }
       ];
       let open = null; try { open = localStorage.getItem("steer-toolkit-section"); } catch {}
       const wrap = el("div", "sections");
@@ -3511,7 +3883,7 @@ X-MS-Exchange-Organization-SCL: 5`;
   })();
 
   // ================= Router =================
-  const ROUTES = { home: Home, report: Report, breach: Breach, domain: Domain, password: Password, website: Website, dns: Dns, expiry: Expiry, speed: Speed, builder: Builder, blacklist: Blacklist, watch: Watch, status: Status, tenant: Tenant, headers: Headers, ce: CyberEss, qr: QR };
+  const ROUTES = { home: Home, report: Report, breach: Breach, domain: Domain, password: Password, website: Website, dns: Dns, expiry: Expiry, speed: Speed, builder: Builder, blacklist: Blacklist, watch: Watch, status: Status, tenant: Tenant, headers: Headers, ce: CyberEss, qr: QR, dpbreach: DPBreach, subnet: Subnet };
   function go(route, push) {
     if (!ROUTES[route]) route = "home";
     if (route === current) return;
