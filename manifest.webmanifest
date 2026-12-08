@@ -1,7 +1,7 @@
 {
   "name": "Steer IT Security Toolkit",
   "short_name": "Steer IT",
-  "description": "Free IT and security checks from Steer IT: QR code check, data breach helper, service status, full domain report, saved domains, Microsoft 365 tenant lookup, email security and header analysis, record builder, blacklists, website scan, DNS lookup, expiry check, Cyber Essentials tracker, subnet calculator, breach check, password check and speed test.",
+  "description": "Free IT and security checks from Steer IT: QR code check, data breach helper, service status, mail delivery check, full domain report, saved domains, Microsoft 365 tenant lookup, email security and header analysis, record builder, blacklists, website scan, DNS lookup, expiry check, Cyber Essentials tracker, subnet calculator, breach check, password check and speed test.",
   "id": "./",
   "start_url": "./#home",
   "scope": "./",

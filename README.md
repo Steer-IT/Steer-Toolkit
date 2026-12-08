@@ -2,7 +2,7 @@
 
 Free security and IT checks from [Steer IT Solutions](https://steerits.co.uk), built as a single-page web app that can be added to an iPhone Home Screen.
 
-**Domain and email:** Full domain report · My domains · Microsoft 365 tenant lookup · Email security (SPF, DKIM, DMARC, MTA-STS) · Email header analyser · Record builder · Blacklist check · Website scan · DNS lookup · Expiry check
+**Domain and email:** Full domain report · My domains · Microsoft 365 tenant lookup · Mail delivery check · Email security (SPF, DKIM, DMARC, MTA-STS) · Email header analyser · Record builder · Blacklist check · Website scan · DNS lookup · Expiry check
 
 **Security:** QR code check · Data breach helper · Breach check · Password check and generator
 
