@@ -15,7 +15,7 @@
 <link rel="icon" type="image/png" href="icon-192.png">
 <title>Steer IT Toolkit Preview</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="description" content="Free security and IT checks from Steer IT: data breach helper, subnet calculator, Microsoft 365 tenant lookup, email header analyser, Cyber Essentials tracker, service status, full domain report, saved domains, record builder, blacklist check, email breaches, email domain spoofing protection, leaked passwords, website security, DNS records, domain and certificate expiry, and internet speed.">
+<meta name="description" content="Free security and IT checks from Steer IT: mail delivery check, data breach helper, subnet calculator, Microsoft 365 tenant lookup, email header analyser, Cyber Essentials tracker, service status, full domain report, saved domains, record builder, blacklist check, email breaches, email domain spoofing protection, leaked passwords, website security, DNS records, domain and certificate expiry, and internet speed.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
@@ -546,6 +546,14 @@ form.search.qr-paste button.primary { padding: 11px 18px; background: rgba(255,2
   .rtable.plain td.v { background: none; min-width: 0; padding: 8px 9px; font-size: 12px; }
 }
 
+/* Mail delivery check */
+.spf-tree { list-style: none; margin: 0; padding: 0; }
+.spf-tree.top { margin-bottom: 14px; }
+.spf-kids { margin: 6px 0 0 6px; padding-left: 12px; border-left: 2px solid var(--line); display: flex; flex-direction: column; gap: 6px; }
+.spf-node { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; }
+.spf-node b { font-family: var(--font-mono); font-size: 13px; font-weight: 500; overflow-wrap: anywhere; }
+.spf-rec { display: block; margin-top: 8px; font-family: var(--font-mono); font-size: 12px; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; overflow-wrap: anywhere; word-break: break-all; white-space: pre-wrap; }
+
 footer .inner { font-size: 12.5px; color: var(--muted); border-top: 1px solid var(--line); padding-block: 18px 40px; display: flex; flex-direction: column; gap: 6px; }
 footer a { color: inherit; }
 @media (prefers-reduced-motion: reduce) { .dial .sweep, .spinner { animation-duration: 6s; } .bar-row .t i, .tool-card { transition: none; } }
@@ -566,6 +574,7 @@ footer a { color: inherit; }
       <a href="#qr" data-route="qr">QR check</a>
       <a href="#dpbreach" data-route="dpbreach">Data breach helper</a>
       <a href="#breach" data-route="breach">Breach check</a>
+      <a href="#mail" data-route="mail">Mail delivery</a>
       <a href="#domain" data-route="domain">Email security</a>
       <a href="#password" data-route="password">Password check</a>
       <a href="#website" data-route="website">Website scan</a>
@@ -668,7 +677,7 @@ footer a { color: inherit; }
 
   let PREFILL = null;   // { route, value } handed from the full report to a tool
   let current = null;
-  const TITLES = { home: "Security Toolkit", report: "Full domain report", breach: "Breach check", domain: "Email security check", password: "Password check", website: "Website scan", dns: "DNS lookup", expiry: "Domain and certificate expiry", speed: "Speed test", builder: "DNS record builder", blacklist: "Blacklist check", watch: "My domains", status: "Service status", tenant: "Microsoft 365 tenant lookup", headers: "Email header analyser", ce: "Cyber Essentials tracker", qr: "QR code check", dpbreach: "Data breach helper", subnet: "Subnet calculator" };
+  const TITLES = { home: "Security Toolkit", report: "Full domain report", breach: "Breach check", domain: "Email security check", password: "Password check", website: "Website scan", dns: "DNS lookup", expiry: "Domain and certificate expiry", speed: "Speed test", builder: "DNS record builder", blacklist: "Blacklist check", watch: "My domains", status: "Service status", tenant: "Microsoft 365 tenant lookup", headers: "Email header analyser", ce: "Cyber Essentials tracker", qr: "QR code check", dpbreach: "Data breach helper", subnet: "Subnet calculator", mail: "Mail delivery check" };
   function takePrefill(route) { if (PREFILL && PREFILL.route === route) { const v = PREFILL.value; PREFILL = null; return v; } return null; }
 
   // Plain-text summary of whatever result is on screen, for the share sheet
@@ -3780,6 +3789,346 @@ X-MS-Exchange-Organization-SCL: 5`;
   })();
 
 
+  // ================= Tool: Mail delivery check =================
+  const Mail = (() => {
+    let dial;
+    const T = { A: 1, NS: 2, CNAME: 5, PTR: 12, MX: 15, TXT: 16, AAAA: 28 };
+    const unq = (s) => String(s).replace(/^"|"$/g, "").replace(/"\s*"/g, "");
+    const ans = (r, type) => (r && Array.isArray(r.Answer) ? r.Answer : []).filter(a => a.type === T[type]).map(a => type === "TXT" ? unq(a.data) : String(a.data).replace(/\.$/, "").toLowerCase());
+    const hasCname = (r) => !!(r && Array.isArray(r.Answer) && r.Answer.some(a => a.type === 5));
+    const isIp4 = (s) => /^\d{1,3}(\.\d{1,3}){3}$/.test(s);
+    const privIp = (ip) => /^(10\.|127\.|192\.168\.|169\.254\.|172\.(1[6-9]|2\d|3[01])\.|0\.)/.test(ip);
+    const SECOND = /\.(co|org|ac|gov|ltd|plc|me|net|sch|nhs|police|com|edu)\.(uk|au|nz|za|in|jp|br|cn|hk|sg)$/;
+    const orgOf = (h) => { const p = h.split("."); return p.slice(SECOND.test(h) && p.length > 2 ? -3 : -2).join("."); };
+    const PROVIDERS = [
+      [/\.mail\.protection\.outlook\.com$|\.mx\.microsoft$/, "Microsoft 365", "m365"], [/(^|\.)google\.com$|googlemail\.com$/, "Google Workspace", "google"],
+      [/mimecast\.com$|mimecast-offshore\.com$/, "Mimecast", "gateway"], [/pphosted\.com$|ppe-hosted\.com$/, "Proofpoint", "gateway"], [/barracudanetworks\.com$/, "Barracuda", "gateway"],
+      [/messagelabs\.com$/, "Broadcom Email Security", "gateway"], [/zoho\.(com|eu)$/, "Zoho Mail", "other"], [/protonmail\.ch$/, "Proton Mail", "other"],
+      [/livemail\.co\.uk$|fasthosts/, "Fasthosts", "other"], [/ionos|1and1|kundenserver\.de/, "IONOS", "other"], [/secureserver\.net$/, "GoDaddy", "other"], [/registrar-servers\.com$|privateemail\.com$/, "Namecheap", "other"], [/123-reg|hostingplatform\.com$/, "123 Reg", "other"]
+    ];
+    const SELECTORS = ["selector1", "selector2", "google", "default", "k1", "k2", "k3", "s1", "s2", "mail", "dkim", "smtp", "zoho", "mxvault", "everlytickey1", "everlytickey2", "mandrill", "mte1", "cm", "fm1", "fm2", "fm3", "protonmail", "protonmail2", "protonmail3", "sig1", "mailjet", "20230601", "20221208", "20161025"];
+
+    // ---------- Collect everything ----------
+    async function collect(domain, R) {
+      const memo = new Map();
+      const q = (n, t) => { const k = n.toLowerCase() + "|" + t; if (!memo.has(k)) memo.set(k, R(n, t).catch(() => null)); return memo.get(k); };
+      const [mxR, txtR, dmR, stsR, tlsR, autoR] = await Promise.all([q(domain, "MX"), q(domain, "TXT"), q("_dmarc." + domain, "TXT"), q("_mta-sts." + domain, "TXT"), q("_smtp._tls." + domain, "TXT"), q("autodiscover." + domain, "CNAME")]);
+      if (!mxR && !txtR) return { offline: true };
+      if ((mxR && mxR.Status === 3) || (txtR && txtR.Status === 3)) return { nx: true };
+      const d = { domain, dnssec: !!((txtR && txtR.AD) || (mxR && mxR.AD)) };
+      // MX
+      const mxList = ans(mxR, "MX").map(x => { const [p, h] = x.split(/\s+/); return { pref: +p, host: (h || "").replace(/\.$/, "") }; }).sort((a, b) => a.pref - b.pref);
+      d.nullMx = mxList.length === 1 && (mxList[0].host === "" || mxList[0].host === ".");
+      d.mx = d.nullMx ? [] : await Promise.all(mxList.slice(0, 6).map(async m => {
+        const [aR, a6R] = await Promise.all([q(m.host, "A"), q(m.host, "AAAA")]);
+        const ips = ans(aR, "A"), ip6 = ans(a6R, "AAAA");
+        const ptrs = await Promise.all(ips.slice(0, 2).map(async ip => {
+          const names = ans(await q(ip.split(".").reverse().join(".") + ".in-addr.arpa", "PTR"), "PTR");
+          let fc = false; if (names[0]) fc = ans(await q(names[0], "A"), "A").includes(ip);
+          return { ip, ptr: names[0] || null, fc };
+        }));
+        return { ...m, isIp: isIp4(m.host), cname: hasCname(aR), ips, ip6, nx: aR && aR.Status === 3, ptrs };
+      }));
+      d.mxTotal = mxList.length;
+      const prov = (() => { for (const m of d.mx) for (const [re, n, k] of PROVIDERS) if (re.test(m.host)) return { name: n, key: k }; return d.mx.length ? { name: "Other mail server", key: "other" } : { name: "None", key: "none" }; })();
+      d.provider = prov;
+      // SPF
+      const txt = ans(txtR, "TXT");
+      d.msTxt = txt.some(t => /^MS=ms\d+/i.test(t));
+      d.googleVerify = txt.some(t => /^google-site-verification=/i.test(t));
+      const spfs = txt.filter(t => /^v=spf1(\s|$)/i.test(t));
+      d.spfRecords = spfs;
+      if (spfs.length === 1) { const ctx = { lookups: 0, voids: 0, errors: [], seen: new Set(), includes: new Set() }; d.spfTree = await evalSpf(domain, spfs[0], q, ctx, 0); d.spfCtx = ctx; }
+      // DMARC (fall back to the organisational domain)
+      let dm = ans(dmR, "TXT").filter(t => /^v=DMARC1/i.test(t)), dmFrom = domain;
+      if (!dm.length && orgOf(domain) !== domain) { const o = orgOf(domain); dm = ans(await q("_dmarc." + o, "TXT"), "TXT").filter(t => /^v=DMARC1/i.test(t)); if (dm.length) dmFrom = o; }
+      d.dmarc = dm; d.dmarcFrom = dmFrom;
+      if (dm.length === 1) {
+        const rua = ((dm[0].match(/\brua=([^;]+)/i) || [])[1] || "").split(",").map(s => s.trim().replace(/^mailto:/i, "").replace(/!.*$/, "")).filter(Boolean);
+        d.ruaAuth = await Promise.all(rua.map(async addr => {
+          const rd = (addr.split("@")[1] || "").toLowerCase();
+          if (!rd || orgOf(rd) === orgOf(domain)) return { addr, ok: true, same: true };
+          const r = ans(await q(`${domain}._report._dmarc.${rd}`, "TXT"), "TXT");
+          return { addr, ok: r.some(t => /^v=DMARC1/i.test(t)), same: false };
+        }));
+      }
+      // DKIM
+      const sels = prov.key === "m365" ? ["selector1", "selector2"].concat(SELECTORS) : prov.key === "google" ? ["google"].concat(SELECTORS) : SELECTORS;
+      const uniq = [...new Set(sels)];
+      d.dkim = (await Promise.all(uniq.map(async s => {
+        const n = `${s}._domainkey.${domain}`, [tR, cR] = await Promise.all([q(n, "TXT"), q(n, "CNAME")]);
+        const recs = ans(tR, "TXT").filter(t => /v=DKIM1|(^|;)\s*p=/i.test(t)), cn = ans(cR, "CNAME")[0] || (hasCname(tR) ? "cname" : null);
+        if (!recs.length && !cn) return null;
+        const rec = recs.join("");
+        const p = (rec.match(/(^|;)\s*p=([^;]*)/i) || [])[2];
+        const k = ((rec.match(/(^|;)\s*k=([^;]*)/i) || [])[2] || "rsa").trim().toLowerCase();
+        const len = p ? p.replace(/\s/g, "").length : 0;
+        const bits = k === "ed25519" ? 256 : len >= 700 ? 4096 : len >= 380 ? 2048 : len >= 290 ? 1536 : len >= 200 ? 1024 : len > 0 ? 512 : 0;
+        return { sel: s, cname: cn, found: !!recs.length, revoked: recs.length > 0 && p !== undefined && p.trim() === "", k, bits };
+      }))).filter(Boolean);
+      // MTA-STS / TLS-RPT
+      d.sts = ans(stsR, "TXT").filter(t => /^v=STSv1/i.test(t));
+      d.tlsrpt = ans(tlsR, "TXT").filter(t => /^v=TLSRPTv1/i.test(t));
+      if (d.sts.length) {
+        const h = "mta-sts." + domain, hR = await q(h, "A");
+        d.stsHost = ans(hR, "A").length > 0 || hasCname(hR);
+        try {
+          const ctrl = new AbortController(), t = setTimeout(() => ctrl.abort(), 6000);
+          const r = R.policy ? await R.policy(domain) : await fetch(`https://${h}/.well-known/mta-sts.txt`, { signal: ctrl.signal, cache: "no-store" }).then(x => x.ok ? x.text() : null);
+          clearTimeout(t); d.stsPolicy = r || null;
+        } catch { d.stsPolicy = null; }
+      }
+      d.autodiscover = ans(autoR, "CNAME")[0] || null;
+      return d;
+    }
+
+    async function evalSpf(dom, rec, q, ctx, depth) {
+      const node = { domain: dom, record: rec, lookups: 0, children: [], all: null, issues: [] };
+      if (depth > 10 || ctx.seen.has(dom)) { ctx.errors.push(`Loop or too deep at ${dom}`); return node; }
+      ctx.seen.add(dom);
+      const terms = rec.trim().split(/\s+/).slice(1);
+      let redirect = null;
+      for (const raw of terms) {
+        const m = raw.match(/^([+\-~?]?)([a-z0-9]+)([:=]?)(.*)$/i); if (!m) { ctx.errors.push(`Unrecognised term “${raw}” in ${dom}`); continue; }
+        const qual = m[1] || "+", mech = m[2].toLowerCase(), val = m[4];
+        const target = (val.split("/")[0] || dom).toLowerCase();
+        if (mech === "all") { node.all = qual; continue; }
+        if (["ip4", "ip6"].includes(mech)) continue;
+        if (mech === "include") {
+          ctx.lookups++; node.lookups++; ctx.includes.add(target);
+          if (/%\{/.test(target)) continue;
+          const r = await q(target, "TXT"), recs = ans(r, "TXT").filter(t => /^v=spf1(\s|$)/i.test(t));
+          if (!recs.length) { ctx.voids++; ctx.errors.push(`include:${target} has no SPF record, which breaks SPF (permerror)`); node.children.push({ domain: target, record: null, lookups: 0, children: [], missing: true }); continue; }
+          if (recs.length > 1) ctx.errors.push(`${target} has more than one SPF record`);
+          node.children.push(await evalSpf(target, recs[0], q, ctx, depth + 1));
+        } else if (mech === "a" || mech === "mx") {
+          ctx.lookups++; node.lookups++;
+          if (!/%\{/.test(target)) { const r = await q(target, mech === "a" ? "A" : "MX"); if (!ans(r, mech === "a" ? "A" : "MX").length) { if (mech === "a") { const r6 = await q(target, "AAAA"); if (!ans(r6, "AAAA").length) ctx.voids++; } else ctx.voids++; } }
+        } else if (mech === "ptr") { ctx.lookups++; node.lookups++; node.issues.push("ptr"); }
+        else if (mech === "exists") { ctx.lookups++; node.lookups++; }
+        else if (mech === "redirect" && m[3] === "=") { redirect = target; }
+        else if (m[3] === "=") { /* exp= and unknown modifiers are allowed */ }
+        else ctx.errors.push(`Unknown mechanism “${raw}” in ${dom}`);
+      }
+      if (redirect && !node.all) {
+        ctx.lookups++; node.lookups++;
+        const recs = ans(await q(redirect, "TXT"), "TXT").filter(t => /^v=spf1(\s|$)/i.test(t));
+        if (!recs.length) { ctx.voids++; ctx.errors.push(`redirect=${redirect} has no SPF record`); }
+        else { const child = await evalSpf(redirect, recs[0], q, ctx, depth + 1); child.redirect = true; node.children.push(child); if (!node.all) node.all = child.all; }
+      }
+      return node;
+    }
+
+    // ---------- Assess ----------
+    function assess(d) {
+      const S = { receive: [], spf: [], dkim: [], dmarc: [], tls: [], provider: [] };
+      const P = d.provider.key;
+      // Receiving
+      if (d.nullMx) S.receive.push({ status: "info", name: "Set to never receive email (null MX)", what: "That's correct for a domain that doesn't use email. Make sure SPF is “v=spf1 -all” and DMARC is p=reject too.", label: "Note" });
+      else if (!d.mx.length) S.receive.push({ status: "fail", name: "No mail servers (MX)", what: "Email sent to this domain has nowhere to go and will bounce, or be tried against the website's server." });
+      else {
+        S.receive.push({ status: "pass", name: `${d.mxTotal} mail server${d.mxTotal === 1 ? "" : "s"} found`, what: `Email is delivered to ${d.mx[0].host}${d.provider.key !== "other" ? " (" + d.provider.name + ")" : ""}.` });
+        d.mx.forEach(m => {
+          if (m.isIp) S.receive.push({ status: "fail", name: `MX points to an IP address (${m.host})`, what: "MX records must name a host, not an IP. Many senders will refuse to deliver." });
+          else if (m.nx || (!m.ips.length && !m.ip6.length)) S.receive.push({ status: "fail", name: `${m.host} doesn't exist`, what: "This mail server has no address, so delivery to it fails." });
+          else {
+            if (m.cname) S.receive.push({ status: "warn", name: `${m.host} is a CNAME`, what: "MX records shouldn't point at an alias (RFC 2181). Most senders cope, but some don't." });
+            if (m.ips.some(privIp)) S.receive.push({ status: "fail", name: `${m.host} has a private address`, what: `${m.ips.filter(privIp).join(", ")} can't be reached from the internet.` });
+          }
+        });
+        if (d.mxTotal === 1 && !["m365", "google", "gateway"].includes(P)) S.receive.push({ status: "info", name: "Only one mail server", what: "If it's down, senders queue and retry for a few days. Fine for most hosted email.", label: "Note" });
+        const noPtr = d.mx.flatMap(m => m.ptrs).filter(p => !p.ptr), noFc = d.mx.flatMap(m => m.ptrs).filter(p => p.ptr && !p.fc);
+        if (!["m365", "google"].includes(P)) {
+          if (noPtr.length) S.receive.push({ status: "warn", name: "Mail server has no reverse DNS", what: `${noPtr.map(p => p.ip).join(", ")} ${noPtr.length === 1 ? "has" : "have"} no PTR record. If this server also sends email, many receivers will reject it. Ask whoever owns the IP to set one.` });
+          else if (noFc.length) S.receive.push({ status: "warn", name: "Reverse DNS doesn't match", what: `${noFc.map(p => p.ip + " → " + p.ptr).join(", ")} doesn't point back to the same address.` });
+          else if (d.mx.some(m => m.ptrs.length)) S.receive.push({ status: "pass", name: "Reverse DNS set", what: "The mail server's address and name match both ways." });
+        }
+      }
+      // SPF
+      const c = d.spfCtx;
+      if (!d.spfRecords.length) S.spf.push({ status: "fail", name: "No SPF record", what: "Receivers can't tell which servers may send for this domain, so genuine email is more likely to land in junk." });
+      else if (d.spfRecords.length > 1) S.spf.push({ status: "fail", name: "More than one SPF record", what: "That makes SPF invalid (permerror). Merge them into one record." });
+      else {
+        const all = d.spfTree.all;
+        if (all === "+") S.spf.push({ status: "fail", name: "SPF allows anyone (+all)", what: "Any server on the internet can pass SPF as this domain. Change it to ~all or -all." });
+        else if (all === "?") S.spf.push({ status: "warn", name: "SPF is neutral (?all)", what: "It doesn't say what to do with unlisted servers. Use ~all or -all." });
+        else if (!all) S.spf.push({ status: "warn", name: "SPF has no ending rule", what: "Add ~all or -all to the end." });
+        else if (d.nullMx && (all !== "-" || d.spfCtx.lookups > 0)) S.spf.push({ status: "warn", name: "Use “v=spf1 -all” on a domain with no email", what: "That tells receivers nothing is ever sent from it." });
+        else S.spf.push({ status: "pass", name: `SPF ends in ${all}all`, what: all === "-" ? "Unlisted servers fail SPF." : "Unlisted servers soft-fail SPF. Fine when DMARC is enforcing." });
+        if (c.lookups > 10) S.spf.push({ status: "fail", name: `${c.lookups} DNS lookups (limit is 10)`, what: "Over the limit, SPF fails for everyone (permerror), so genuine email can be rejected. Remove unused services or flatten includes." });
+        else if (c.lookups >= 9) S.spf.push({ status: "warn", name: `${c.lookups} of 10 DNS lookups used`, what: "Very close to the limit. Adding one more service will break SPF." });
+        else S.spf.push({ status: "pass", name: `${c.lookups} of 10 DNS lookups used`, what: "Within the limit." });
+        if (c.voids > 2) S.spf.push({ status: "fail", name: `${c.voids} empty lookups`, what: "More than two lookups that find nothing makes SPF fail (permerror)." });
+        c.errors.forEach(e => S.spf.push({ status: "fail", name: /^(include|redirect)[:=]/.test(e) ? "Broken SPF include" : /more than one/.test(e) ? "Duplicate SPF record in an include" : "SPF error", what: e }));
+        if (JSON.stringify(d.spfTree).includes('"ptr"')) S.spf.push({ status: "warn", name: "Uses the ptr mechanism", what: "It's deprecated, slow and ignored by some receivers. Replace it with ip4: or include:." });
+        if (d.spfRecords[0].length > 450) S.spf.push({ status: "info", name: "Long SPF record", what: `${d.spfRecords[0].length} characters. Very long records can be truncated by some DNS hosts.`, label: "Note" });
+      }
+      // DKIM
+      const live = d.dkim.filter(k => k.found && !k.revoked);
+      if (d.nullMx && !live.length) S.dkim.push({ status: "info", name: "Not needed", what: "This domain doesn't send email, so it doesn't need a DKIM key.", label: "Note" });
+      else if (!live.length) {
+        const cn = d.dkim.filter(k => k.cname && !k.found);
+        S.dkim.push(cn.length ? { status: "fail", name: "DKIM records point to keys that don't exist", what: `${cn.map(k => k.sel).join(" and ")} ${cn.length === 1 ? "is a CNAME" : "are CNAMEs"} with nothing behind ${cn.length === 1 ? "it" : "them"}. ${P === "m365" ? "Finish turning on DKIM in Microsoft Defender (Email authentication settings)." : "Finish enabling DKIM with your email provider."}` }
+          : { status: "warn", name: "No DKIM key found", what: "None of the common selectors has a key. Email isn't signed, or uses a custom selector. Check your email provider's admin centre." });
+      } else {
+        S.dkim.push({ status: "pass", name: `${live.length} DKIM key${live.length === 1 ? "" : "s"} found`, what: `Selector${live.length === 1 ? "" : "s"} ${live.map(k => k.sel).join(", ")}.` });
+        live.filter(k => k.k === "rsa" && k.bits && k.bits < 1024).forEach(k => S.dkim.push({ status: "fail", name: `Weak key on “${k.sel}”`, what: "Under 1024 bits. Many receivers ignore it. Create a 2048-bit key." }));
+        live.filter(k => k.k === "rsa" && k.bits === 1024).forEach(k => S.dkim.push({ status: "warn", name: `1024-bit key on “${k.sel}”`, what: "Still accepted, but 2048-bit is recommended. Rotate to a stronger key when you can." }));
+        if (P === "m365") { const has = (s) => d.dkim.some(k => k.sel === s && k.found); if (has("selector1") !== has("selector2")) S.dkim.push({ status: "warn", name: "Only one Microsoft DKIM selector", what: "Microsoft 365 rotates between selector1 and selector2, so both CNAMEs should be published." }); }
+      }
+      d.dkim.filter(k => k.revoked).forEach(k => S.dkim.push({ status: "info", name: `“${k.sel}” key revoked`, what: "An empty key means it's been retired on purpose. Fine if nothing still signs with it.", label: "Note" }));
+      // DMARC
+      if (!d.dmarc.length) S.dmarc.push({ status: "fail", name: "No DMARC record", what: "Gmail, Yahoo and Microsoft now expect DMARC from bulk senders, and without it there's no protection from spoofing or any reporting." });
+      else if (d.dmarc.length > 1) S.dmarc.push({ status: "fail", name: "More than one DMARC record", what: "Receivers ignore DMARC when there's more than one. Keep a single record." });
+      else {
+        const r = d.dmarc[0], tag = (k) => ((r.match(new RegExp("(^|;)\\s*" + k + "=([^;]*)", "i")) || [])[2] || "").trim();
+        const p = tag("p").toLowerCase(), pct = tag("pct") ? parseInt(tag("pct"), 10) : 100;
+        if (d.dmarcFrom !== d.domain) S.dmarc.push({ status: "info", name: `Inherited from ${d.dmarcFrom}`, what: "This subdomain uses its parent domain's DMARC policy.", label: "Note" });
+        if (!/^v=DMARC1\s*;/i.test(r)) S.dmarc.push({ status: "fail", name: "DMARC record is badly formatted", what: "It must start with “v=DMARC1;”." });
+        if (!["none", "quarantine", "reject"].includes(p)) S.dmarc.push({ status: "fail", name: "DMARC has no valid policy", what: "Add p=none, p=quarantine or p=reject." });
+        else if (p === "none") S.dmarc.push({ status: "warn", name: "DMARC is monitor-only (p=none)", what: "Fine while you check reports, but spoofed email still gets through. Move to quarantine, then reject." });
+        else S.dmarc.push({ status: pct < 100 ? "warn" : "pass", name: `DMARC policy: ${p}${pct < 100 ? ` on ${pct}% of mail` : ""}`, what: p === "reject" ? "Email that fails checks is rejected." : "Email that fails checks goes to junk." });
+        if (d.nullMx && p !== "reject") S.dmarc.push({ status: "warn", name: "Use p=reject on a domain with no email", what: "Nothing legitimate is sent from it, so reject everything that claims to be." });
+        if (!tag("rua")) S.dmarc.push({ status: d.nullMx ? "info" : "warn", label: d.nullMx ? "Optional" : undefined, name: "No DMARC reports", what: "Add rua=mailto:… so you can see who is sending as your domain." });
+        (d.ruaAuth || []).filter(a => !a.ok).forEach(a => S.dmarc.push({ status: "warn", name: `Reports to ${a.addr} won't be sent`, what: `${a.addr.split("@")[1]} hasn't published permission to receive reports for ${d.domain}, so receivers won't send them.` }));
+        if ((d.ruaAuth || []).some(a => a.ok)) S.dmarc.push({ status: "pass", name: "DMARC reports set up", what: `Reports go to ${(d.ruaAuth || []).filter(a => a.ok).map(a => a.addr).join(", ")}.` });
+      }
+      // Encryption in transit
+      if (!d.sts.length) S.tls.push({ status: "info", name: "MTA-STS not set up", what: "Optional. It makes other mail servers use encryption when delivering to you.", label: "Optional" });
+      else {
+        if (!d.stsHost) S.tls.push({ status: "fail", name: "MTA-STS policy can't be found", what: `The record is published, but mta-sts.${d.domain} doesn't exist, so senders can't read the policy.` });
+        else if (d.stsPolicy) {
+          const mode = ((d.stsPolicy.match(/mode:\s*(\w+)/i) || [])[1] || "").toLowerCase(), pmx = [...d.stsPolicy.matchAll(/^\s*mx:\s*(\S+)/gim)].map(x => x[1].toLowerCase());
+          const covered = d.mx.every(m => pmx.some(p => p === m.host || (p.startsWith("*.") && m.host.endsWith(p.slice(1)))));
+          S.tls.push({ status: mode === "enforce" ? "pass" : mode === "testing" ? "warn" : "fail", name: `MTA-STS mode: ${mode || "missing"}`, what: mode === "enforce" ? "Senders must use encryption." : mode === "testing" ? "Report-only. Switch to enforce once TLS reports look clean." : "The policy needs a mode." });
+          if (!covered) S.tls.push({ status: "fail", name: "MTA-STS policy doesn't list all mail servers", what: `In enforce mode, senders will refuse to deliver to servers that aren't listed. Listed: ${pmx.join(", ") || "none"}.` });
+        } else S.tls.push({ status: "info", name: "MTA-STS published", what: `mta-sts.${d.domain} exists. Its policy file can't be read from this app, so check it with an online MTA-STS validator.`, label: "Check" });
+      }
+      S.tls.push(d.tlsrpt.length ? { status: "pass", name: "TLS reporting on", what: "You'll get reports when encrypted delivery fails." } : { status: d.sts.length ? "warn" : "info", name: "No TLS reporting", what: d.sts.length ? "Add a _smtp._tls record so you hear about failures before switching MTA-STS to enforce." : "Optional. Reports problems with encrypted delivery.", label: d.sts.length ? undefined : "Optional" });
+      // Provider-specific
+      const inc = (re) => d.spfCtx && [...d.spfCtx.includes].some(i => re.test(i));
+      if (P === "m365") {
+        S.provider.push(inc(/^spf\.protection\.outlook\.com$/) ? { status: "pass", name: "SPF includes Microsoft 365", what: "include:spf.protection.outlook.com is present." } : { status: "fail", name: "SPF is missing Microsoft 365", what: "Add include:spf.protection.outlook.com, or email sent from Outlook will fail SPF." });
+        S.provider.push(d.autodiscover && /outlook\.com$/.test(d.autodiscover) ? { status: "pass", name: "Autodiscover set", what: "Outlook can set itself up automatically." } : { status: "warn", name: "Autodiscover missing", what: "Add a CNAME for autodiscover pointing to autodiscover.outlook.com." });
+        S.provider.push(d.dkim.some(k => ["selector1", "selector2"].includes(k.sel) && k.found) ? { status: "pass", name: "Microsoft DKIM on", what: "selector1/selector2 keys are published." } : { status: "warn", name: "Microsoft DKIM not on", what: "Enable DKIM for this domain in Microsoft Defender and publish the two CNAMEs it gives you." });
+      } else if (P === "google") {
+        S.provider.push(inc(/^_spf\.google\.com$/) ? { status: "pass", name: "SPF includes Google", what: "include:_spf.google.com is present." } : { status: "fail", name: "SPF is missing Google", what: "Add include:_spf.google.com, or Gmail-sent email will fail SPF." });
+        S.provider.push(d.dkim.some(k => k.sel === "google" && k.found) ? { status: "pass", name: "Google DKIM on", what: "The google._domainkey key is published." } : { status: "warn", name: "Google DKIM not found", what: "Generate a DKIM key in the Google Admin console (Apps → Gmail → Authenticate email) and publish it." });
+      } else if (P === "gateway") {
+        S.provider.push({ status: "info", name: `Mail is filtered by ${d.provider.name}`, what: inc(/spf\.protection\.outlook\.com$/) ? "Outgoing mail looks like Microsoft 365 behind the filter. Make sure SPF also includes the filter's sending servers if outbound goes through it." : "Make sure SPF includes the filter's sending servers if outbound email goes through it.", label: "Note" });
+      }
+      return S;
+    }
+
+    // ---------- Render ----------
+    const W = { receive: 30, spf: 25, dkim: 15, dmarc: 20, tls: 5, provider: 5 };
+    function score(S) { let t = 0, w = 0; for (const k in S) { if (!S[k].length) continue; const items = S[k].filter(x => x.status !== "info"); const v = items.length ? Math.min(...items.map(x => ({ pass: 100, warn: 55, fail: 0 })[x.status])) : 100; t += W[k] * v; w += W[k]; } return w ? Math.round(t / w) : 0; }
+    function spfTreeEl(node, top) {
+      const ul = el("ul", "spf-tree" + (top ? " top" : ""));
+      const li = el("li");
+      const head = el("div", "spf-node"); head.append(el("b", null, node.domain));
+      if (node.missing) head.append(el("span", "pill bad", "No SPF record"));
+      else head.append(el("span", "pill", `${node.lookups} lookup${node.lookups === 1 ? "" : "s"}`));
+      if (node.redirect) head.append(el("span", "pill", "redirect"));
+      li.append(head);
+      if (node.record && top) li.append(el("code", "spf-rec", node.record));
+      if (node.children.length) { const sub = el("div", "spf-kids"); node.children.forEach(ch => sub.append(spfTreeEl(ch, false))); li.append(sub); }
+      ul.append(li); return ul;
+    }
+    function section(title, hint, items, extra) { const p = panel(title, hint); if (extra) p.append(extra); p.append(checkList(items)); return p; }
+    function render(domain, d, isExample) {
+      out.replaceChildren();
+      const S = assess(d), sc = score(S);
+      const fails = Object.values(S).flat().filter(x => x.status === "fail"), warns = Object.values(S).flat().filter(x => x.status === "warn");
+      const recvFail = S.receive.some(x => x.status === "fail");
+      const st = recvFail || fails.length ? "bad" : warns.length ? "warn" : "good";
+      dial.set({ value: sc, sub: "OUT OF 100", colour: st === "bad" ? "#ff8b77" : st === "warn" ? "#f3b75c" : "#6fd59c", blips: fails.length });
+      const title = d.nullMx ? `${domain} is set up not to use email` : recvFail ? `Email to ${domain} may not arrive` : fails.length ? `Email from ${domain} may be rejected or go to junk` : warns.length ? `Email for ${domain} works, with ${warns.length} thing${warns.length === 1 ? "" : "s"} to improve` : `Email for ${domain} is set up correctly`;
+      const body = `${fails.length ? fails.length + " problem" + (fails.length === 1 ? "" : "s") + " to fix" : "No problems"}${warns.length ? ", " + warns.length + " improvement" + (warns.length === 1 ? "" : "s") : ""}. Checked receiving, sending (SPF), signing (DKIM), policy (DMARC) and encryption${d.provider.key === "m365" || d.provider.key === "google" ? ", plus " + d.provider.name + " setup" : ""}.`;
+      out.append(verdict(st, st === "bad" ? "Needs fixing" : st === "warn" ? "Mostly set up" : "All set", title, body, isExample, gauge(sc, "protect", "Score")));
+      const live = d.dkim.filter(k => k.found && !k.revoked);
+      const f = figures([[d.provider.name, "email provider"], [d.nullMx ? "None" : String(d.mxTotal), d.nullMx ? "mail servers (null MX)" : "mail servers (MX)"], [d.spfCtx ? `${d.spfCtx.lookups} of 10` : "—", "SPF lookups used", d.spfCtx ? (d.spfCtx.lookups > 10 ? "var(--bad)" : d.spfCtx.lookups >= 9 ? "var(--warn)" : "var(--good)") : ""], [String(live.length), "DKIM keys found", live.length ? "var(--good)" : "var(--warn)"]]);
+      f.classList.add("textfigs"); out.append(f);
+      // Receiving with MX table
+      let mxTable = null;
+      if (d.mx.length) {
+        mxTable = el("div", "rtable-wrap scroll"); mxTable.style.marginBottom = "12px";
+        const t = el("table", "rtable plain"); t.innerHTML = "<thead><tr><th>Priority</th><th>Mail server</th><th>Address</th><th>Reverse DNS</th></tr></thead>";
+        const tb = el("tbody");
+        d.mx.forEach(m => { const tr = el("tr"); tr.append(el("td", "ttl", String(m.pref)), el("td", "n", m.host), el("td", "n", m.ips.slice(0, 2).join(", ") || (m.ip6[0] || "—")), el("td", "n", m.ptrs.map(p => p.ptr ? p.ptr + (p.fc ? "" : " (no match)") : "none").join(", ") || "—")); tb.append(tr); });
+        t.append(tb); mxTable.append(t);
+      }
+      out.append(section("Receiving email", "Where other servers deliver email for this domain.", S.receive, mxTable));
+      const g2 = el("div", "grid2");
+      g2.append(section("Who can send (SPF)", "Lists the servers allowed to send as this domain.", S.spf, d.spfTree ? spfTreeEl(d.spfTree, true) : null));
+      const dk = live.length ? (() => { const box = el("div", "traits"); box.style.marginBottom = "12px"; live.forEach(k => box.append(el("span", "pill " + (k.bits && k.bits < 2048 && k.k === "rsa" ? "warn" : "good"), `${k.sel} · ${k.k === "ed25519" ? "Ed25519" : k.bits ? k.bits + "-bit" : "key"}`))); return box; })() : null;
+      g2.append(section("Signing (DKIM)", "Proves email wasn't changed and really came from you.", S.dkim, dk));
+      out.append(g2);
+      const g3 = el("div", "grid2");
+      const dmRec = d.dmarc[0] ? (() => { const c = el("code", "spf-rec", d.dmarc[0]); c.style.marginBottom = "12px"; return c; })() : null;
+      g3.append(section("Policy (DMARC)", "Tells receivers what to do with email that fails checks.", S.dmarc, dmRec));
+      g3.append(section("Encryption in transit", "Optional extras that protect email between servers.", S.tls.concat(d.dnssec ? [{ status: "pass", name: "DNSSEC on", what: "DNS answers for this domain are signed." }] : [{ status: "info", name: "DNSSEC off", what: "Optional. Signs DNS answers so they can't be forged.", label: "Optional" }])));
+      out.append(g3);
+      if (S.provider.length) out.append(section(`${d.provider.name} setup`, "Records your email provider expects.", S.provider));
+      const pf = panel("Fix it", "Tools in this app that help.");
+      const links = el("div", "links");
+      const btn = (t, route) => { const b = el("button", "copybtn", t); b.type = "button"; b.addEventListener("click", () => { PREFILL = isExample ? null : { route, value: domain }; go(route, true); }); return b; };
+      links.append(btn("Build SPF, DMARC and MTA-STS records →", "builder"), btn("Check mail servers against blacklists →", "blacklist"), btn("See all DNS records →", "dns"));
+      pf.append(links); out.append(pf);
+      out.append(cta("Email going missing or landing in junk? Steer IT can sort out your SPF, DKIM, DMARC and mail routing so it's delivered reliably."));
+    }
+
+    // ---------- Example ----------
+    const SAMPLE_DOMAIN = "northbay-accounts.co.uk";
+    const ZONE = {
+      "northbay-accounts.co.uk|MX": ["0 northbay-accounts-co-uk.mail.protection.outlook.com."],
+      "northbay-accounts-co-uk.mail.protection.outlook.com|A": ["52.101.68.18", "52.101.73.4"],
+      "18.68.101.52.in-addr.arpa|PTR": ["mail-db5eur.inbound.protection.outlook.com."], "4.73.101.52.in-addr.arpa|PTR": ["mail-am6eur.inbound.protection.outlook.com."],
+      "mail-db5eur.inbound.protection.outlook.com|A": ["52.101.68.18"], "mail-am6eur.inbound.protection.outlook.com|A": ["52.101.73.4"],
+      "northbay-accounts.co.uk|TXT": ["v=spf1 include:spf.protection.outlook.com include:_spf.xero.com include:servers.mcsv.net include:sendgrid.net include:_spf.oldcrm.example a mx ~all", "MS=ms48291734"],
+      "spf.protection.outlook.com|TXT": ["v=spf1 include:spfa.protection.outlook.com include:spfb.protection.outlook.com -all"],
+      "spfa.protection.outlook.com|TXT": ["v=spf1 ip4:40.92.0.0/15 ip4:40.107.0.0/16 -all"], "spfb.protection.outlook.com|TXT": ["v=spf1 ip4:52.100.0.0/15 ip4:104.47.0.0/17 -all"],
+      "_spf.xero.com|TXT": ["v=spf1 include:_spf.mailgun.org ~all"], "_spf.mailgun.org|TXT": ["v=spf1 ip4:209.61.151.0/24 ip4:166.78.68.0/22 ~all"],
+      "servers.mcsv.net|TXT": ["v=spf1 ip4:205.201.128.0/20 ip4:198.2.128.0/18 ~all"], "sendgrid.net|TXT": ["v=spf1 ip4:167.89.0.0/17 ip4:208.117.48.0/20 ~all"],
+      "northbay-accounts.co.uk|A": ["185.199.110.153"],
+      "_dmarc.northbay-accounts.co.uk|TXT": ["v=DMARC1; p=none; rua=mailto:dmarc@reports.example-dmarc.net"],
+      "selector1._domainkey.northbay-accounts.co.uk|CNAME": ["selector1-northbay-accounts-co-uk._domainkey.northbayaccounts.onmicrosoft.com."],
+      "selector1._domainkey.northbay-accounts.co.uk|TXT": ["v=DKIM1; k=rsa; p=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQC3x9k2Lr5mQd8vY0d2pN7sQ4tH9bJ1fV6cX3wE8uR5yT2iO0pL7aS4dF1gH6jK9lZ3xC5vB8nM2qW4eR7tY0uI3oP6aS9dF2gH5jK8lZ1xC4vB7nM0qW3eR6tY9uI2oP5aS8dF1gH4jK7lZ0xC3vB6nM9qW2eR5tY8uI1oP4aS7dIDAQAB"],
+      "autodiscover.northbay-accounts.co.uk|CNAME": ["autodiscover.outlook.com."]
+    };
+    function sampleResolver() {
+      const T2 = { A: 1, CNAME: 5, PTR: 12, MX: 15, TXT: 16, AAAA: 28 };
+      const R = async (name, type) => { const k = name.toLowerCase().replace(/\.$/, "") + "|" + type; const a = ZONE[k]; if (a) return { Status: 0, Answer: a.map(x => ({ name, type: T2[type], data: type === "TXT" ? `"${x}"` : x })) }; return { Status: /oldcrm/.test(name) ? 3 : 0, Answer: [] }; };
+      return R;
+    }
+    let busy = false;
+    async function run(domain, btn) {
+      if (busy) return; busy = true; btn.disabled = true;
+      loading(`Checking mail delivery records for ${domain}… This takes 5 to 15 seconds.`); dial.set({ scanning: true });
+      try {
+        const d = await collect(domain, (n, t) => dns(n, t));
+        if (d.offline) { dial.set(); return errorBox("Couldn't read DNS records", NET_ERR); }
+        if (d.nx) { dial.set(); return errorBox("That domain doesn't exist", `No DNS records were found for ${domain}. Check the spelling.`); }
+        render(domain, d, false);
+      } catch (e) { dial.set(); errorBox("Couldn't finish the check", NET_ERR); }
+      finally { busy = false; btn.disabled = false; }
+    }
+    async function showSample() { const d = await collect(SAMPLE_DOMAIN, sampleResolver()); if (current === "mail") render(SAMPLE_DOMAIN, d, true); }
+    function mount() {
+      const f = searchForm({ id: "mail-input", label: "Domain or email address", placeholder: "yourcompany.co.uk", button: "Check mail delivery", inputmode: "url" });
+      dial = buildHero({ eyebrow: "Mail delivery check", title: 'Will your email <span class="hl">actually arrive</span>?', lede: "Checks every DNS record that decides whether email is delivered and lands in the inbox: mail servers and reverse DNS, SPF (including the 10-lookup limit), DKIM keys, DMARC, MTA-STS and your provider's own records.", form: f.form,
+        fine: [document.createTextNode("Reads public DNS only. Nothing is sent to your mail server. "), exLink("See an example result", () => { f.input.value = SAMPLE_DOMAIN; showSample(); })] });
+      f.form.addEventListener("submit", (e) => { e.preventDefault(); const h = cleanHost(f.input.value).replace(/^www\./, "");
+        if (!validHost(h)) { errorBox("That doesn't look like a domain", "Enter a domain like yourcompany.co.uk, or an email address on it."); f.input.focus(); return; }
+        f.input.value = h; run(h, f.button); });
+      showSample();
+      foot.replaceChildren(el("div", null, "DNS via Google Public DNS, with Cloudflare as a fallback. DKIM is checked on about 30 common selectors, so a custom selector may not be found. Browsers can't connect to mail servers on port 25, so delivery itself isn't tested, only the records that control it."));
+      const pre = takePrefill("mail"); if (pre) { f.input.value = pre; run(pre, f.button); }
+    }
+    return { mount, collect, assess };
+  })();
+
+
   // ================= Dashboard =================
   const Home = (() => {
     const ART = {
@@ -3788,6 +4137,7 @@ X-MS-Exchange-Organization-SCL: 5`;
       dpbreach: '<svg viewBox="0 0 48 48" fill="none" stroke="#21b2e6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5h17l9 9v29H12z"/><path d="M29 5v9h9"/><path d="M18 22h14M18 28h10"/><circle cx="35" cy="36" r="8" fill="#0a3550" stroke="#f3b75c"/><path d="M35 32v4.5l2.5 1.5" stroke="#f3b75c"/></svg>',
       subnet: '<svg viewBox="0 0 48 48" fill="none" stroke="#21b2e6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="17" y="5" width="14" height="10" rx="2"/><rect x="5" y="33" width="12" height="10" rx="2"/><rect x="18" y="33" width="12" height="10" rx="2"/><rect x="31" y="33" width="12" height="10" rx="2"/><path d="M24 15v9M11 33v-5h26v5M24 24v9"/></svg>',
       domain: '<svg viewBox="0 0 48 48" fill="none" stroke="#21b2e6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M24 5l15 6v11c0 10-6.5 17-15 21-8.5-4-15-11-15-21V11z"/><rect x="15" y="18" width="18" height="13" rx="2"/><path d="M15.5 19l8.5 6 8.5-6" /></svg>',
+      mail: '<svg viewBox="0 0 48 48" fill="none" stroke="#21b2e6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="12" width="30" height="22" rx="3"/><path d="M5 14l14 10 14-10"/><circle cx="36" cy="34" r="8" fill="#0a3550" stroke="#6fd59c"/><path d="M32.5 34l2.5 2.5 4.5-5" stroke="#6fd59c"/></svg>',
       password: '<svg viewBox="0 0 48 48" fill="none" stroke="#21b2e6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="21" width="30" height="21" rx="4"/><path d="M15 21v-6a9 9 0 0118 0v6"/><circle cx="17" cy="31.5" r="1.6" fill="#21b2e6"/><circle cx="24" cy="31.5" r="1.6" fill="#21b2e6"/><circle cx="31" cy="31.5" r="1.6" fill="#21b2e6"/></svg>',
       website: '<svg viewBox="0 0 48 48" fill="none" stroke="#21b2e6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="9" width="38" height="30" rx="4"/><path d="M5 17h38"/><circle cx="10" cy="13" r=".8" fill="#21b2e6"/><circle cx="14" cy="13" r=".8" fill="#21b2e6"/><path d="M17 29l5 5 10-11" stroke="#6fd59c"/></svg>',
       speed: '<svg viewBox="0 0 48 48" fill="none" stroke="#21b2e6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 34a17 17 0 1134 0"/><path d="M24 34l9-11" stroke="#6fd59c"/><circle cx="24" cy="34" r="2.6" fill="#21b2e6"/><path d="M12 34h-2M38 34h-2M24 17v2M14 22l1.5 1.5M34 22l-1.5 1.5"/></svg>',
@@ -3815,6 +4165,7 @@ X-MS-Exchange-Organization-SCL: 5`;
       { id: "subnet", q: "What's in this IP range?", title: "Subnet calculator", text: "Network, broadcast and usable range for any IPv4 address and mask, shown in binary, with a range checker and VLAN splitting.", tags: ["CIDR", "Masks", "VLAN planning"] },
       { id: "qr", q: "Is this QR code safe to tap?", title: "QR code check", text: "Scan a QR code with the camera or upload a photo to see where it really goes and spot QR phishing before anyone taps it.", tags: ["Camera", "Quishing", "Look-alikes"] },
       { id: "breach", q: "Has my email been leaked?", title: "Breach check", text: "Find out if an email address appears in known data breaches or leaked dumps, what was exposed and when.", tags: ["Breaches", "Paste dumps", "Risk score"] },
+      { id: "mail", q: "Will our email actually arrive?", title: "Mail delivery check", text: "Checks every record that decides whether email is delivered and lands in the inbox: MX and reverse DNS, SPF and its 10-lookup limit, DKIM keys, DMARC, MTA-STS and Microsoft 365 or Google setup.", tags: ["MX", "SPF limit", "DKIM", "M365/Google"] },
       { id: "domain", q: "Can someone send email as me?", title: "Email security check", text: "Tests your domain's SPF, DKIM, DMARC and MTA-STS setup to see whether criminals could impersonate you by email.", tags: ["SPF", "DKIM", "DMARC", "MTA-STS"] },
       { id: "password", q: "Is my password safe?", title: "Password check", text: "Rates how fast a password could be cracked, checks it against a billion leaked passwords privately, and generates strong new ones.", tags: ["Strength", "Leaked lists", "Generator"] },
       { id: "website", q: "Is my website secure?", title: "Website scan", text: "Grades your website's browser security protections and checks certificate and DNS hardening.", tags: ["Headers grade", "CAA", "DNSSEC"] },
@@ -3827,8 +4178,8 @@ X-MS-Exchange-Organization-SCL: 5`;
       const a1 = el("a", "solid", "Run a full domain report"); a1.href = "#report"; a1.dataset.route = "report";
       const a2 = el("a", "ghost", "Check an email for breaches"); a2.href = "#breach"; a2.dataset.route = "breach";
       ctas.append(a1, a2);
-      const dial = buildHero({ eyebrow: "Steer IT Security Toolkit", title: 'Eighteen free tools. <span class="hl">A few minutes.</span> A clear picture of your IT.', lede: "Run the same quick checks we use when we onboard a new client. Pick a section below to see its tools.", ctas });
-      dial.set({ value: "18", sub: "FREE TOOLS" });
+      const dial = buildHero({ eyebrow: "Steer IT Security Toolkit", title: 'Nineteen free tools. <span class="hl">A few minutes.</span> A clear picture of your IT.', lede: "Run the same quick checks we use when we onboard a new client. Pick a section below to see its tools.", ctas });
+      dial.set({ value: "19", sub: "FREE TOOLS" });
       out.replaceChildren();
       const banner = el("div"); out.append(banner);
       const ceA = CyberEss.alerts();
@@ -3845,7 +4196,7 @@ X-MS-Exchange-Organization-SCL: 5`;
         a.append(t, el("em", null, "See service status →")); banner.replaceWith(a);
       }).catch(() => {});
       const SECTIONS = [
-        { id: "domain", title: "Domain and email", blurb: "Grades, Microsoft 365, email security, headers, DNS, blacklists and renewals", tools: ["report", "watch", "tenant", "domain", "headers", "builder", "blacklist", "website", "dns", "expiry"], art: "report" },
+        { id: "domain", title: "Domain and email", blurb: "Grades, Microsoft 365, mail delivery, email security, DNS, blacklists and renewals", tools: ["report", "watch", "tenant", "mail", "domain", "headers", "builder", "blacklist", "website", "dns", "expiry"], art: "report" },
         { id: "security", title: "Security", blurb: "QR codes, data breach reporting, leaked accounts and passwords", tools: ["qr", "dpbreach", "breach", "password"], art: "password" },
         { id: "network", title: "Services and network", blurb: "Live outages, Cyber Essentials, subnets and internet speed", tools: ["status", "ce", "subnet", "speed"], art: "status" }
       ];
@@ -3884,7 +4235,7 @@ X-MS-Exchange-Organization-SCL: 5`;
   })();
 
   // ================= Router =================
-  const ROUTES = { home: Home, report: Report, breach: Breach, domain: Domain, password: Password, website: Website, dns: Dns, expiry: Expiry, speed: Speed, builder: Builder, blacklist: Blacklist, watch: Watch, status: Status, tenant: Tenant, headers: Headers, ce: CyberEss, qr: QR, dpbreach: DPBreach, subnet: Subnet };
+  const ROUTES = { home: Home, report: Report, breach: Breach, domain: Domain, password: Password, website: Website, dns: Dns, expiry: Expiry, speed: Speed, builder: Builder, blacklist: Blacklist, watch: Watch, status: Status, tenant: Tenant, headers: Headers, ce: CyberEss, qr: QR, dpbreach: DPBreach, subnet: Subnet, mail: Mail };
   function go(route, push) {
     if (!ROUTES[route]) route = "home";
     if (route === current) return;
