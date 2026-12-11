@@ -9,6 +9,8 @@
 <meta name="apple-mobile-web-app-title" content="Steer IT">
 <meta name="theme-color" content="#ffffff">
 <meta name="format-detection" content="telephone=no">
+<script>/* Embedded in Helm (?embed=1): dark theme, no logo bar of its own */
+if (/[?&]embed=1\b/.test(location.search)) { document.documentElement.dataset.embed = "1"; document.documentElement.dataset.theme = "dark"; }</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -437,6 +439,13 @@ nav.tabbar a.alert-major::after, nav.tabbar a.alert-minor::after { content: ""; 
 nav.tabbar a.alert-minor::after { background: var(--warn); }
 nav.tools a.alert-major::after, nav.tools a.alert-minor::after { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #d23a26; margin-left: 6px; vertical-align: 2px; }
 nav.tools a.alert-minor::after { background: #b26a00; }
+/* Embedded in Helm: blend the bar into Helm's dark header and drop the logo */
+html[data-embed] .brandbar { background: var(--surface); border-bottom: 1px solid var(--line); }
+html[data-embed] .brandbar .logo, html[data-embed] .brandbar .apptitle { display: none; }
+html[data-embed] .brandbar .inner { max-width: none; padding-block: 6px; }
+html[data-embed] nav.tools a { color: var(--muted); }
+html[data-embed] nav.tools a:hover { background: #1b2b3a; color: var(--ink); }
+html[data-embed] nav.tools a[aria-current="page"] { background: #0e72a0; color: #ffffff; }
 
 /* Dashboard sections */
 .sections { display: flex; flex-direction: column; gap: 12px; max-width: 760px; width: 100%; margin: 0 auto; }
